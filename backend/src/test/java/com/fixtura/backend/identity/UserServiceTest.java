@@ -33,11 +33,11 @@ class UserServiceTest {
     @Test
     void givesTheSamePasswordADifferentHashEachTime() {
         AppUser anna = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
-        AppUser luca = service.registerOrganizer("luca@example.com", PASSWORD, "Luca");
+        AppUser abel = service.registerOrganizer("abel@example.com", PASSWORD, "Abel");
 
-        assertThat(anna.getPasswordHash()).isNotEqualTo(luca.getPasswordHash());
+        assertThat(anna.getPasswordHash()).isNotEqualTo(abel.getPasswordHash());
         assertThat(passwordEncoder.matches(PASSWORD, anna.getPasswordHash())).isTrue();
-        assertThat(passwordEncoder.matches(PASSWORD, luca.getPasswordHash())).isTrue();
+        assertThat(passwordEncoder.matches(PASSWORD, abel.getPasswordHash())).isTrue();
     }
 
     @Test
@@ -114,7 +114,7 @@ class UserServiceTest {
         AppUser organizer = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
 
         assertThatThrownBy(() -> service.createUserForOrganizer(
-                organizer.getId(), "luca@example.com", PASSWORD, "Luca", Role.ORGANIZER))
+                organizer.getId(), "abel@example.com", PASSWORD, "Abel", Role.ORGANIZER))
                 .isInstanceOf(InvalidUserException.class);
     }
 

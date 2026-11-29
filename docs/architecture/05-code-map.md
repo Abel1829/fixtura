@@ -1,7 +1,8 @@
 # Code map
 
 Author: Abel Zewdie Menkir
-Last updated: 28 November 2026
+
+Last updated: 29 November 2026
 
 ## 1. Purpose of this document
 
@@ -24,8 +25,10 @@ Purpose: the people who log in, and their roles.
 | Role | `identity/Role.java` | The three roles that have an account. A spectator has no account. |
 | Repository | `identity/AppUserRepository.java` | Finds users by email and saves them. |
 | Tests | `test/.../identity/AppUserRepositoryTest.java` | Checks saving, finding by email, and the three rules that the database enforces. |
-
-Related documents: the entity `APP_USER` and rules 13 and 14 in `04-domain-model.md`.
+| Password encoder | `identity/PasswordConfig.java` | Provides the BCrypt encoder. BCrypt is slow on purpose and adds a random salt to each hash. |
+| Service | `identity/UserService.java` | The rules for creating users: `registerOrganizer` and `createUserForOrganizer`. It lowercases and trims the email, refuses duplicates, checks the name and the password length, stores only the hash, and lets an organizer create only referees and team managers. |
+| Exceptions | `identity/EmailAlreadyUsedException.java`, `identity/InvalidUserException.java` | The two errors the service throws. They become HTTP answers when the endpoints are added. |
+| Service tests | `test/.../identity/UserServiceTest.java` | One test for each rule of the service. |
 
 ## 4. Related documents
 
