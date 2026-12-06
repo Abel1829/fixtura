@@ -18,9 +18,14 @@ public class UserService {
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
 
+    // A hash of a password nobody knows. A login with an unknown email is checked
+    // against it, so that it takes as long as a login with a known email.
+    private final String dummyHash;
+
     public UserService(AppUserRepository users, PasswordEncoder passwordEncoder) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.dummyHash = passwordEncoder.encode("not-a-real-password");
     }
 
     @Transactional
@@ -44,6 +49,26 @@ public class UserService {
         return save(email, password, displayName, role, organizer.getId());
     }
 
+    // The same error for an unknown email and for a wrong password,
+    // so that nobody can use the login to find out which emails exist.
+    @Transactional(readOnly = true)
+    public AppUser authenticate(String email, String password) {
+        AppUser user = users.findByEmail(normalize(email)).orElse(null);
+        String hash = user == null ? dummyHash : user.getPasswordHash();
+        boolean passwordMatches = password != null && passwordEncoder.matches(password, hash);
+
+        if (user == null || !passwordMatches) {
+            throw new InvalidCredentialsException();
+        }
+        return user;
+    }
+
+    @Transactional(readOnly = true)
+    public AppUser getById(Long id) {
+        return users.findById(id)
+                .orElseThrow(() -> new InvalidUserException("The user does not exist"));
+    }
+
     private AppUser save(String email, String password, String displayName,
                          Role role, Long organizerId) {
         String cleanEmail = cleanEmail(email);
@@ -59,11 +84,15 @@ public class UserService {
     }
 
     // Emails are saved in lowercase, so "Anna@x.com" and "anna@x.com" are the same user.
+    private String normalize(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
     private String cleanEmail(String email) {
         if (email == null || email.isBlank() || !email.contains("@")) {
             throw new InvalidUserException("The email is not valid");
         }
-        return email.trim().toLowerCase(Locale.ROOT);
+        return normalize(email);
     }
 
     private String cleanName(String displayName) {

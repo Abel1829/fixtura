@@ -33,11 +33,11 @@ class UserServiceTest {
     @Test
     void givesTheSamePasswordADifferentHashEachTime() {
         AppUser anna = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
-        AppUser abel = service.registerOrganizer("abel@example.com", PASSWORD, "Abel");
+        AppUser luca = service.registerOrganizer("luca@example.com", PASSWORD, "Luca");
 
-        assertThat(anna.getPasswordHash()).isNotEqualTo(abel.getPasswordHash());
+        assertThat(anna.getPasswordHash()).isNotEqualTo(luca.getPasswordHash());
         assertThat(passwordEncoder.matches(PASSWORD, anna.getPasswordHash())).isTrue();
-        assertThat(passwordEncoder.matches(PASSWORD, abel.getPasswordHash())).isTrue();
+        assertThat(passwordEncoder.matches(PASSWORD, luca.getPasswordHash())).isTrue();
     }
 
     @Test
@@ -114,7 +114,7 @@ class UserServiceTest {
         AppUser organizer = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
 
         assertThatThrownBy(() -> service.createUserForOrganizer(
-                organizer.getId(), "abel@example.com", PASSWORD, "Abel", Role.ORGANIZER))
+                organizer.getId(), "luca@example.com", PASSWORD, "Luca", Role.ORGANIZER))
                 .isInstanceOf(InvalidUserException.class);
     }
 
@@ -134,5 +134,29 @@ class UserServiceTest {
         assertThatThrownBy(() -> service.createUserForOrganizer(
                 referee.getId(), "sara@example.com", PASSWORD, "Sara", Role.TEAM_MANAGER))
                 .isInstanceOf(InvalidUserException.class);
+    }
+
+    @Test
+    void acceptsTheRightPasswordAndIgnoresCapitalsInTheEmail() {
+        AppUser organizer = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
+
+        AppUser found = service.authenticate("ANNA@example.com", PASSWORD);
+
+        assertThat(found.getId()).isEqualTo(organizer.getId());
+    }
+
+    @Test
+    void refusesAWrongPassword() {
+        service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
+
+        assertThatThrownBy(() -> service.authenticate("anna@example.com", "wrong-password"))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void refusesAnEmailThatDoesNotExistWithTheSameError() {
+        assertThatThrownBy(() -> service.authenticate("nobody@example.com", PASSWORD))
+                .isInstanceOf(InvalidCredentialsException.class)
+                .hasMessage("The email or the password is wrong");
     }
 }
