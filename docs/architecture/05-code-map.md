@@ -2,7 +2,7 @@
 
 Author: Abel Zewdie Menkir
 
-Last updated: 29 November 2026
+Last updated: 06 December 2026
 
 ## 1. Purpose of this document
 
@@ -30,7 +30,29 @@ Purpose: the people who log in, and their roles.
 | Exceptions | `identity/EmailAlreadyUsedException.java`, `identity/InvalidUserException.java` | The two errors the service throws. They become HTTP answers when the endpoints are added. |
 | Service tests | `test/.../identity/UserServiceTest.java` | One test for each rule of the service. |
 
+Related documents: the entity `APP_USER` and rules 13 and 14 in `04-domain-model.md`.
+
+### 3.2 Authentication
+
+Purpose: logging in, and checking who sends each request. The reasons for the choices are in decision record 003.
+
+| Part | Location | What it does |
+|---|---|---|
+| Security rules | `auth/SecurityConfig.java` | Keeps `/actuator/health` and `/api/auth/**` open and requires a valid token everywhere else. No sessions and no cookies. The role in the token becomes an authority such as `ROLE_ORGANIZER`. |
+| Signing | `auth/JwtConfig.java` | The encoder that signs tokens and the decoder that checks them, both with the same secret (HS256). |
+| Tokens | `auth/TokenService.java`, `auth/IssuedToken.java` | Creates a token with the user id, email, role and expiry time. |
+| Endpoints | `auth/AuthController.java` | `POST /api/auth/register` creates an organizer. `POST /api/auth/login` returns a token. |
+| Who am I | `auth/MeController.java` | `GET /api/me` shows the logged-in user. It is the first protected address. |
+| Messages | `auth/RegisterRequest.java`, `auth/LoginRequest.java`, `auth/TokenResponse.java`, `auth/UserResponse.java` | What goes in and out. `UserResponse` never contains the password hash. |
+| Login check | `identity/UserService.java` (`authenticate`), `identity/InvalidCredentialsException.java` | Checks the password. A wrong password and an unknown email give the same error. |
+| Error answers | `web/ApiExceptionHandler.java`, `web/ErrorResponse.java` | Turns the errors of the services into HTTP answers: 400, 401 and 409. |
+| Settings | `resources/application.yml` (`fixtura.security`) | The secret (from `JWT_SECRET`, with a development default) and the token lifetime of 8 hours. |
+| Tests | `test/.../auth/AuthApiTest.java`, `test/.../identity/UserServiceTest.java` | Registration, login, wrong passwords, a token with the right claims, and requests with no token, a false token and a valid token. |
+
+Related documents: `docs/decisions/003-authentication-with-signed-tokens.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
 - `docs/architecture/04-domain-model.md`: the entities and rules that the code implements.
+- `docs/decisions/003-authentication-with-signed-tokens.md`: why tokens are used for login.

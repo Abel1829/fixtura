@@ -18,7 +18,7 @@ I use **signed tokens** (JWT, JSON Web Tokens) with Spring Security.
 - **Every later request.** The website sends the token in the header `Authorization: Bearer <token>`. Spring Security checks the signature and the expiry before the request reaches my code. The role of the token becomes an authority such as `ROLE_ORGANIZER`.
 - **Open addresses.** Only the health check (`/actuator/health`) and the addresses under `/api/auth/` are open. Everything else needs a valid token. The public pages for spectators will be added to this list when they are built.
 - **Registration.** Anyone can register as an organizer. Referees and team managers are created by an organizer.
-- **The secret.** It is read from the environment variable `JWT_SECRET`. The default in `application.yml` is only for development.
+- **The secret.** It is read from the environment variable `JWT_SECRET`. The default in `../../../../../Downloads/files/application.yml` is only for development.
 
 ## 3. Alternatives I considered
 
