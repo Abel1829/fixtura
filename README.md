@@ -105,5 +105,8 @@ docker compose stop
 | [C4 context](docs/architecture/02-c4-context.md) | Fixtura and its users |
 | [C4 containers](docs/architecture/03-c4-containers.md) | The containers of the monolith and of the distributed version |
 | [Domain model](docs/architecture/04-domain-model.md) | The entities, their relationships and the rules of the system |
+| [Code map](docs/architecture/05-code-map.md) | Where each part of the architecture is in the code |
 | [Decision record 001](docs/decisions/001-monolith-first-then-distributed.md) | Why there are two architectures |
 | [Decision record 002](docs/decisions/002-scope-local-tournament.md) | Why the scope is a local tournament |
+| [Decision record 003](docs/decisions/003-authentication-with-signed-tokens.md) | Why login uses signed tokens |
+| [Decision record 004](docs/decisions/004-role-checks-on-controller-methods.md) | Where the role and ownership rules are checked |

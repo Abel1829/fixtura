@@ -1,8 +1,7 @@
 # Code map
 
-Author: Abel Zewdie Menkir
-
-Last updated: 06 December 2026
+Author: the Fixtura developer
+Last updated: 7 December 2026
 
 ## 1. Purpose of this document
 
@@ -38,12 +37,12 @@ Purpose: logging in, and checking who sends each request. The reasons for the ch
 
 | Part | Location | What it does |
 |---|---|---|
-| Security rules | `auth/SecurityConfig.java` | Keeps `/actuator/health` and `/api/auth/**` open and requires a valid token everywhere else. No sessions and no cookies. The role in the token becomes an authority such as `ROLE_ORGANIZER`. |
+| Security rules | `auth/SecurityConfig.java` | Keeps `/actuator/health` and `/api/auth/**` open and requires a valid token everywhere else. No sessions and no cookies. The role in the token becomes an authority such as `ROLE_ORGANIZER`, and `@EnableMethodSecurity` switches on the rules written on the controller methods. |
 | Signing | `auth/JwtConfig.java` | The encoder that signs tokens and the decoder that checks them, both with the same secret (HS256). |
 | Tokens | `auth/TokenService.java`, `auth/IssuedToken.java` | Creates a token with the user id, email, role and expiry time. |
 | Endpoints | `auth/AuthController.java` | `POST /api/auth/register` creates an organizer. `POST /api/auth/login` returns a token. |
 | Who am I | `auth/MeController.java` | `GET /api/me` shows the logged-in user. It is the first protected address. |
-| Messages | `auth/RegisterRequest.java`, `auth/LoginRequest.java`, `auth/TokenResponse.java`, `auth/UserResponse.java` | What goes in and out. `UserResponse` never contains the password hash. |
+| Messages | `auth/RegisterRequest.java`, `auth/LoginRequest.java`, `auth/TokenResponse.java` | What goes in and out of the register and login endpoints. |
 | Login check | `identity/UserService.java` (`authenticate`), `identity/InvalidCredentialsException.java` | Checks the password. A wrong password and an unknown email give the same error. |
 | Error answers | `web/ApiExceptionHandler.java`, `web/ErrorResponse.java` | Turns the errors of the services into HTTP answers: 400, 401 and 409. |
 | Settings | `resources/application.yml` (`fixtura.security`) | The secret (from `JWT_SECRET`, with a development default) and the token lifetime of 8 hours. |
@@ -51,8 +50,26 @@ Purpose: logging in, and checking who sends each request. The reasons for the ch
 
 Related documents: `docs/decisions/003-authentication-with-signed-tokens.md`.
 
+### 3.3 Roles and ownership
+
+Purpose: an organizer creates the referees and team managers, and everybody else is refused. The reasons for the choices are in decision record 004.
+
+| Part | Location | What it does |
+|---|---|---|
+| Endpoints | `identity/UserController.java` | `POST /api/users` creates a referee or a team manager for the logged-in organizer. `GET /api/users` lists the users of that organizer. Both carry `@PreAuthorize("hasRole('ORGANIZER')")`. |
+| Messages | `identity/CreateUserRequest.java`, `identity/UserResponse.java` | What goes in and out. `UserResponse` never contains the password hash, and it shows the organizer id. |
+| Ownership | `identity/UserService.java` (`createUserForOrganizer`, `listUsersOfOrganizer`), `identity/AppUserRepository.java` | The organizer id comes from the token, never from the request. The query only returns the users of that organizer. |
+| Tests | `test/.../identity/UserApiTest.java` | A referee and a team manager get 403, a request without a token gets 401, an organizer cannot create another organizer, and an organizer only sees their own users. |
+
+Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
+
+### 3.4 Dependency direction
+
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The `web` module uses the exceptions of `identity`. There is no cycle, which is one of my modularity targets.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
 - `docs/architecture/04-domain-model.md`: the entities and rules that the code implements.
 - `docs/decisions/003-authentication-with-signed-tokens.md`: why tokens are used for login.
+- `docs/decisions/004-role-checks-on-controller-methods.md`: where the role and ownership rules are checked.
