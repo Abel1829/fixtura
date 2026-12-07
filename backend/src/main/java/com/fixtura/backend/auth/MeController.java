@@ -1,5 +1,6 @@
 package com.fixtura.backend.auth;
 
+import com.fixtura.backend.identity.UserResponse;
 import com.fixtura.backend.identity.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;

@@ -1,6 +1,7 @@
 package com.fixtura.backend.auth;
 
 import com.fixtura.backend.identity.AppUser;
+import com.fixtura.backend.identity.UserResponse;
 import com.fixtura.backend.identity.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;

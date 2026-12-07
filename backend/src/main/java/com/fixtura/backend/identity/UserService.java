@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -61,6 +62,11 @@ public class UserService {
             throw new InvalidCredentialsException();
         }
         return user;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AppUser> listUsersOfOrganizer(Long organizerId) {
+        return users.findByOrganizerIdOrderByDisplayName(organizerId);
     }
 
     @Transactional(readOnly = true)

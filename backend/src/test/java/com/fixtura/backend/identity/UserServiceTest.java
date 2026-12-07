@@ -159,4 +159,16 @@ class UserServiceTest {
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("The email or the password is wrong");
     }
+
+    @Test
+    void listsOnlyTheUsersOfOneOrganizer() {
+        AppUser anna = service.registerOrganizer("anna@example.com", PASSWORD, "Anna");
+        AppUser luca = service.registerOrganizer("luca@example.com", PASSWORD, "Luca");
+        service.createUserForOrganizer(anna.getId(), "marco@example.com", PASSWORD, "Marco", Role.REFEREE);
+        service.createUserForOrganizer(luca.getId(), "sara@example.com", PASSWORD, "Sara", Role.TEAM_MANAGER);
+
+        assertThat(service.listUsersOfOrganizer(anna.getId()))
+                .extracting(AppUser::getEmail)
+                .containsExactly("marco@example.com");
+    }
 }
