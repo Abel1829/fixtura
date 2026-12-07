@@ -110,3 +110,4 @@ docker compose stop
 | [Decision record 002](docs/decisions/002-scope-local-tournament.md) | Why the scope is a local tournament |
 | [Decision record 003](docs/decisions/003-authentication-with-signed-tokens.md) | Why login uses signed tokens |
 | [Decision record 004](docs/decisions/004-role-checks-on-controller-methods.md) | Where the role and ownership rules are checked |
+| [Decision record 005](docs/decisions/005-conventions-for-endpoints-that-own-data.md) | The conventions for endpoints that own data |

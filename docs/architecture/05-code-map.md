@@ -65,7 +65,32 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The `web` module uses the exceptions of `identity`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+
+### 3.5 Pitches
+
+Purpose: the playing fields of an organizer. Teams have no home ground, so a tournament later chooses among these pitches.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V2__create_pitch.sql` | Creates the `pitch` table. The database refuses two pitches with the same name for one organizer, whatever the capitals. |
+| Entity | `pitches/Pitch.java` | One row of `pitch`. It stores the owner as an id, so this module does not depend on `identity`. |
+| Repository | `pitches/PitchRepository.java` | Finds pitches by owner, and by id together with the owner. |
+| Service | `pitches/PitchService.java` | `create`, `list`, `get`, `update` and `delete`. Every method takes the owner id and only works on that owner's pitches. It trims and checks the name and the location. |
+| Endpoints | `pitches/PitchController.java` | `POST`, `GET`, `PUT` and `DELETE` on `/api/pitches`. The rule `hasRole('ORGANIZER')` is on the class. |
+| Messages | `pitches/PitchRequest.java`, `pitches/PitchResponse.java` | What goes in and out. |
+| Errors | `pitches/InvalidPitchException.java`, `pitches/PitchNameAlreadyUsedException.java`, `pitches/PitchNotFoundException.java` | 400, 409 and 404. |
+| Tests | `test/.../pitches/PitchServiceTest.java`, `test/.../pitches/PitchApiTest.java` | The rules of the service, and the whole API: no token gives 401, a referee and a team manager get 403, and another organizer gets 404. |
+| Test helper | `test/.../support/Accounts.java` | Creates an organizer, a referee or a team manager through the real endpoints and logs them in. |
+
+Related documents: the entity `PITCH` and rule 13 in `04-domain-model.md`, and `docs/decisions/005-conventions-for-endpoints-that-own-data.md`.
+
+### 3.6 Shared error types
+
+| Part | Location | What it does |
+|---|---|---|
+| Error types | `common/InvalidRequestException.java`, `common/UnauthorizedException.java`, `common/NotFoundException.java`, `common/ConflictException.java` | The four kinds of error. Each module extends one of them. |
+| Handler | `web/ApiExceptionHandler.java` | Turns the four types into 400, 401, 404 and 409, and the database's refusals into 409. |
 
 ## 4. Related documents
 
@@ -73,3 +98,4 @@ The `auth` module uses the `identity` module (the user service and the user resp
 - `docs/architecture/04-domain-model.md`: the entities and rules that the code implements.
 - `docs/decisions/003-authentication-with-signed-tokens.md`: why tokens are used for login.
 - `docs/decisions/004-role-checks-on-controller-methods.md`: where the role and ownership rules are checked.
+- `docs/decisions/005-conventions-for-endpoints-that-own-data.md`: the conventions that every module follows.

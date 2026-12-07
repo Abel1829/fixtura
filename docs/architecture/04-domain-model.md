@@ -1,8 +1,7 @@
 # Domain model
 
-Author: Abel Zewdie Menkir
-
-Last updated: 27 November 2026
+Author: the Fixtura developer
+Last updated: 7 December 2026
 
 ## 1. Purpose of this document
 
@@ -174,7 +173,7 @@ A knockout match cannot end in a draw. If the goals are level at full time, the 
 | Entity | What it is | Main rules |
 |---|---|---|
 | **App user** | A person with an account: an organizer, a referee or a team manager. A spectator has no account and no entry here. | The email is unique. The password is stored only as a hash. The role is one of ORGANIZER, REFEREE and TEAM_MANAGER. |
-| **Pitch** | A playing field, with a name and the name of the place it is in. | Belongs to one organizer. The name is unique for that organizer. |
+| **Pitch** | A playing field, with a name and the name of the place it is in. | Belongs to one organizer. The name is unique for that organizer, whatever the capitals. |
 | **Team** | A football team. It has no home ground. | Belongs to one organizer and can be managed by one team manager. |
 | **Player** | A person who plays for a team, with a shirt number. | Belongs to one team. The shirt number is unique inside the team. |
 | **Tournament** | A competition run by one organizer, with a format (LEAGUE or KNOCKOUT), the time of the first kick-off, the length of a match, the break between matches, and a status (DRAFT, RUNNING or FINISHED). | Visible and editable only for its organizer. The format and the teams can only change while it is in DRAFT. |
@@ -275,3 +274,4 @@ The model is designed so that the following can be added later without changing 
 
 - `docs/architecture/01-architecture-characteristics.md`: the requirements behind these rules.
 - `docs/architecture/03-c4-containers.md`: where the data is stored and who changes it.
+- `docs/decisions/002-scope-local-tournament.md`: why the scope is a local tournament.
