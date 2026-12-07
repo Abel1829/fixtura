@@ -1,6 +1,8 @@
 package com.fixtura.backend.identity;
 
-public class InvalidUserException extends RuntimeException {
+import com.fixtura.backend.common.InvalidRequestException;
+
+public class InvalidUserException extends InvalidRequestException {
 
     public InvalidUserException(String message) {
         super(message);

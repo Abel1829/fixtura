@@ -1,6 +1,8 @@
 package com.fixtura.backend.identity;
 
-public class InvalidCredentialsException extends RuntimeException {
+import com.fixtura.backend.common.UnauthorizedException;
+
+public class InvalidCredentialsException extends UnauthorizedException {
 
     public InvalidCredentialsException() {
         super("The email or the password is wrong");
