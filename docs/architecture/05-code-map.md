@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 ## 1. Purpose of this document
 
@@ -65,7 +65,7 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, and `teams` uses `identity` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
 
 ### 3.5 Pitches
 
@@ -92,6 +92,25 @@ Related documents: the entity `PITCH` and rule 13 in `04-domain-model.md`, and `
 | Error types | `common/InvalidRequestException.java`, `common/UnauthorizedException.java`, `common/NotFoundException.java`, `common/ConflictException.java` | The four kinds of error. Each module extends one of them. |
 | Handler | `web/ApiExceptionHandler.java` | Turns the four types into 400, 401, 404 and 409, and the database's refusals into 409. |
 
+### 3.7 Teams and players
+
+Purpose: the teams of an organizer and their players. This is the first module that two roles share: the organizer of a team, and the team manager of that team.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V3__create_team_and_player.sql` | Creates the `team` and `player` tables. The database refuses a duplicate team name for one organizer, a team manager with two teams, a shirt number used twice in a team, and a shirt number outside 1 to 99. Deleting a team deletes its players. |
+| Entities | `teams/Team.java`, `teams/Player.java` | One row of each table. They store other things as ids, so the module does not hold objects of other modules. |
+| Repositories | `teams/TeamRepository.java`, `teams/PlayerRepository.java` | Find teams by owner, by manager, and by id together with one of them. |
+| Team service | `teams/TeamService.java` | The rules for teams. `getForUser` is the one place that decides who reaches a team: the organizer who owns it, or its team manager. It also checks that a manager belongs to the same organizer and manages no other team. |
+| Player service | `teams/PlayerService.java` | The rules for players. Every method first goes through `getForUser`. It checks the name, the shirt number and its uniqueness in the team. |
+| Endpoints | `teams/TeamController.java`, `teams/PlayerController.java` | `/api/teams` for organizers, `/api/teams/mine` for a team manager, and `/api/teams/{teamId}/players` for both. |
+| Messages | `teams/TeamRequest.java`, `teams/TeamResponse.java`, `teams/PlayerRequest.java`, `teams/PlayerResponse.java` | What goes in and out. |
+| Errors | `teams/InvalidTeamException.java`, `teams/TeamNameAlreadyUsedException.java`, `teams/TeamManagerAlreadyAssignedException.java`, `teams/TeamNotFoundException.java`, `teams/InvalidPlayerException.java`, `teams/ShirtNumberAlreadyUsedException.java`, `teams/PlayerNotFoundException.java` | 400, 409 and 404. |
+| Logged-in user | `identity/CurrentUser.java`, `identity/UserService.java` (`findById`) | Reads the user id and the role from the token. `findById` lets the teams module check a manager without touching the user table. |
+| Tests | `test/.../teams/TeamServiceTest.java`, `PlayerServiceTest.java`, `TeamApiTest.java`, `PlayerApiTest.java` | The rules of both services, and the whole API for each role: 401 without a token, 403 for a referee, 404 for another organizer and for a manager of another team. |
+
+Related documents: the entities `TEAM` and `PLAYER` and rules 5, 6 and 13 in `04-domain-model.md`, and `docs/decisions/006-two-roles-on-one-endpoint.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -99,3 +118,4 @@ Related documents: the entity `PITCH` and rule 13 in `04-domain-model.md`, and `
 - `docs/decisions/003-authentication-with-signed-tokens.md`: why tokens are used for login.
 - `docs/decisions/004-role-checks-on-controller-methods.md`: where the role and ownership rules are checked.
 - `docs/decisions/005-conventions-for-endpoints-that-own-data.md`: the conventions that every module follows.
+- `docs/decisions/006-two-roles-on-one-endpoint.md`: how two roles share one endpoint.
