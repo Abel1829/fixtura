@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -67,6 +68,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<AppUser> listUsersOfOrganizer(Long organizerId) {
         return users.findByOrganizerIdOrderByDisplayName(organizerId);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<AppUser> findById(Long id) {
+        return users.findById(id);
     }
 
     @Transactional(readOnly = true)

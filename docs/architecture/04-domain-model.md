@@ -1,7 +1,7 @@
 # Domain model
 
 Author: the Fixtura developer
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 ## 1. Purpose of this document
 
@@ -174,8 +174,8 @@ A knockout match cannot end in a draw. If the goals are level at full time, the 
 |---|---|---|
 | **App user** | A person with an account: an organizer, a referee or a team manager. A spectator has no account and no entry here. | The email is unique. The password is stored only as a hash. The role is one of ORGANIZER, REFEREE and TEAM_MANAGER. |
 | **Pitch** | A playing field, with a name and the name of the place it is in. | Belongs to one organizer. The name is unique for that organizer, whatever the capitals. |
-| **Team** | A football team. It has no home ground. | Belongs to one organizer and can be managed by one team manager. |
-| **Player** | A person who plays for a team, with a shirt number. | Belongs to one team. The shirt number is unique inside the team. |
+| **Team** | A football team. It has no home ground. | Belongs to one organizer. The name is unique for that organizer, whatever the capitals. It can be managed by one team manager, who was created by the same organizer and manages no other team. |
+| **Player** | A person who plays for a team, with a shirt number. | Belongs to one team. The shirt number is unique inside the team and lies between 1 and 99. A player is deleted with the team. |
 | **Tournament** | A competition run by one organizer, with a format (LEAGUE or KNOCKOUT), the time of the first kick-off, the length of a match, the break between matches, and a status (DRAFT, RUNNING or FINISHED). | Visible and editable only for its organizer. The format and the teams can only change while it is in DRAFT. |
 | **Tournament pitch** | A pitch that the organizer chose for a tournament. | A match can only use a tournament pitch. |
 | **Entry** | The registration of a team in a tournament, with a seed that decides the byes in a knockout. | A team appears at most once in a tournament, and in only one unfinished tournament at a time. |
@@ -236,7 +236,7 @@ Only the referee moves the match forward. When the referee ends the match, the r
 
 **Players**
 
-5. **Shirt numbers.** A shirt number is unique inside a team.
+5. **Shirt numbers.** A shirt number is unique inside a team and lies between 1 and 99.
 6. **Events involve the right players.** A match event can only involve players of the two teams in the match.
 
 **During the match**
