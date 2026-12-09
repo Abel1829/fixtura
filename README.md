@@ -112,3 +112,4 @@ docker compose stop
 | [Decision record 004](docs/decisions/004-role-checks-on-controller-methods.md) | Where the role and ownership rules are checked |
 | [Decision record 005](docs/decisions/005-conventions-for-endpoints-that-own-data.md) | The conventions for endpoints that own data |
 | [Decision record 006](docs/decisions/006-two-roles-on-one-endpoint.md) | How two roles share one endpoint |
+| [Decision record 007](docs/decisions/007-tournament-setup-is-a-draft.md) | Why a tournament is set up as a draft |

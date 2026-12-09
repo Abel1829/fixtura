@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 ## 1. Purpose of this document
 
@@ -65,7 +65,7 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, and `teams` uses `identity` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, and `tournaments` uses `pitches`, `teams` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
 
 ### 3.5 Pitches
 
@@ -111,6 +111,24 @@ Purpose: the teams of an organizer and their players. This is the first module t
 
 Related documents: the entities `TEAM` and `PLAYER` and rules 5, 6 and 13 in `04-domain-model.md`, and `docs/decisions/006-two-roles-on-one-endpoint.md`.
 
+### 3.8 Tournaments
+
+Purpose: setting up a tournament: its details, the pitches that it uses and the teams that take part. It starts as a draft, and the next slice makes its schedule.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V4__create_tournament.sql` | Creates the tables `tournament`, `tournament_pitch` and `entry`. The database checks the format, the status, the length of a match and of a break, that only a league can have a double round, that a pitch or a team appears once in a tournament, and that a seed is unique and at least 1. |
+| Entities | `tournaments/Tournament.java`, `tournaments/TournamentPitch.java`, `tournaments/Entry.java` | One row of each table. `TournamentFormat` and `TournamentStatus` are the two lists of values. |
+| Repositories | `tournaments/TournamentRepository.java`, `tournaments/TournamentPitchRepository.java`, `tournaments/EntryRepository.java` | `EntryRepository` also finds the highest seed and tells whether a team is in another unfinished tournament. |
+| Service | `tournaments/TournamentService.java` | All the rules. A tournament can only be changed while it is a draft. Pitches and teams must belong to the same organizer. A team plays in one unfinished tournament at a time. Seeds are unique. |
+| Endpoints | `tournaments/TournamentController.java` | `/api/tournaments`, `/api/tournaments/{id}/pitches` and `/api/tournaments/{id}/entries`. The rule `hasRole('ORGANIZER')` is on the class. |
+| Messages | `tournaments/TournamentRequest.java`, `TournamentResponse.java`, `PitchChoiceRequest.java`, `ChosenPitch.java`, `EntryRequest.java`, `EnteredTeam.java` | What goes in and out. |
+| Errors | `tournaments/InvalidTournamentException.java`, `../../backend/src/main/java/com/fixtura/backend/tournaments/TournamentNotFoundException.java`, `TournamentLockedException.java`, `TournamentNameAlreadyUsedException.java`, `PitchAlreadyChosenException.java`, `ChosenPitchNotFoundException.java`, `TeamAlreadyEnteredException.java`, `TeamInAnotherTournamentException.java`, `SeedAlreadyUsedException.java`, `EntryNotFoundException.java` | 400, 404 and 409. |
+| Messages for deletes | `pitches/PitchInUseException.java`, `teams/TeamInUseException.java`, and the changed `delete` methods of `PitchService` and `TeamService` | A pitch or a team that a tournament uses cannot be deleted, and the answer says why. |
+| Tests | `test/.../tournaments/TournamentServiceTest.java`, `TournamentApiTest.java` | The rules of the service, and the whole API: 401 without a token, 403 for a referee and a team manager, 404 for another organizer, and 409 for a started tournament. |
+
+Related documents: the entities `TOURNAMENT`, `TOURNAMENT_PITCH` and `ENTRY` in `04-domain-model.md`, and `docs/decisions/007-tournament-setup-is-a-draft.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -119,3 +137,4 @@ Related documents: the entities `TEAM` and `PLAYER` and rules 5, 6 and 13 in `04
 - `docs/decisions/004-role-checks-on-controller-methods.md`: where the role and ownership rules are checked.
 - `docs/decisions/005-conventions-for-endpoints-that-own-data.md`: the conventions that every module follows.
 - `docs/decisions/006-two-roles-on-one-endpoint.md`: how two roles share one endpoint.
+- `docs/decisions/007-tournament-setup-is-a-draft.md`: why a tournament is set up as a draft.

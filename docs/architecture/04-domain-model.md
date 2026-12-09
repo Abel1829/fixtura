@@ -1,7 +1,7 @@
 # Domain model
 
 Author: the Fixtura developer
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 ## 1. Purpose of this document
 
@@ -176,9 +176,9 @@ A knockout match cannot end in a draw. If the goals are level at full time, the 
 | **Pitch** | A playing field, with a name and the name of the place it is in. | Belongs to one organizer. The name is unique for that organizer, whatever the capitals. |
 | **Team** | A football team. It has no home ground. | Belongs to one organizer. The name is unique for that organizer, whatever the capitals. It can be managed by one team manager, who was created by the same organizer and manages no other team. |
 | **Player** | A person who plays for a team, with a shirt number. | Belongs to one team. The shirt number is unique inside the team and lies between 1 and 99. A player is deleted with the team. |
-| **Tournament** | A competition run by one organizer, with a format (LEAGUE or KNOCKOUT), the time of the first kick-off, the length of a match, the break between matches, and a status (DRAFT, RUNNING or FINISHED). | Visible and editable only for its organizer. The format and the teams can only change while it is in DRAFT. |
-| **Tournament pitch** | A pitch that the organizer chose for a tournament. | A match can only use a tournament pitch. |
-| **Entry** | The registration of a team in a tournament, with a seed that decides the byes in a knockout. | A team appears at most once in a tournament, and in only one unfinished tournament at a time. |
+| **Tournament** | A competition run by one organizer, with a format (LEAGUE or KNOCKOUT), the time of the first kick-off, the length of a match, the break between matches, and a status (DRAFT, RUNNING or FINISHED). | Visible and editable only for its organizer. The name is unique for that organizer, whatever the capitals. A match lasts between 10 and 180 minutes and a break between 0 and 120. Only a league can have a double round. The details, the pitches and the teams can only change while it is in DRAFT. |
+| **Tournament pitch** | A pitch that the organizer chose for a tournament. | A match can only use a tournament pitch. A pitch appears once in a tournament, and a pitch that a tournament uses cannot be deleted. |
+| **Entry** | The registration of a team in a tournament, with a seed that decides the byes in a knockout. | A team appears at most once in a tournament, and in only one unfinished tournament at a time. The seed is unique in the tournament and at least 1. A team that takes part in a tournament cannot be deleted. |
 | **Match** | A game between two entries on one tournament pitch, with a start time, an end time, a referee and a status (SCHEDULED, FIRST_HALF, HALF_TIME, SECOND_HALF or FINISHED). In a knockout it also knows the next match, and it can have penalty results. | The two entries are different. In a knockout, an entry can be empty until the winner of an earlier match is known. See the rules in section 8. |
 | **Match event** | One thing that happened in a match: a goal, an own goal, a yellow card, a red card or a substitution, with the minute, the added minutes and the players involved. | Only for players of the two teams, and only while the match is in the first or second half. |
 | **Standing row** | One line of the league table for one entry in one tournament. | Derived from finished matches. Never edited by hand. |
