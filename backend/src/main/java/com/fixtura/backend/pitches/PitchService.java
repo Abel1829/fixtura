@@ -1,5 +1,6 @@
 package com.fixtura.backend.pitches;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,9 +53,17 @@ public class PitchService {
         return pitch;
     }
 
+    // The database refuses to delete a pitch that a tournament uses. The flush sends the delete
+    // at once, so that the refusal is seen here and can be turned into a clear message.
     @Transactional
     public void delete(Long ownerId, Long id) {
-        pitches.delete(get(ownerId, id));
+        Pitch pitch = get(ownerId, id);
+        try {
+            pitches.delete(pitch);
+            pitches.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new PitchInUseException();
+        }
     }
 
     private String clean(String value, String label, int maxLength) {

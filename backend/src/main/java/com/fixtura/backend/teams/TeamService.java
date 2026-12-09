@@ -3,6 +3,7 @@ package com.fixtura.backend.teams;
 import com.fixtura.backend.identity.CurrentUser;
 import com.fixtura.backend.identity.Role;
 import com.fixtura.backend.identity.UserService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,9 +73,16 @@ public class TeamService {
         return team;
     }
 
+    // The database refuses to delete a team that takes part in a tournament.
     @Transactional
     public void delete(Long ownerId, Long teamId) {
-        teams.delete(getForOrganizer(ownerId, teamId));
+        Team team = getForOrganizer(ownerId, teamId);
+        try {
+            teams.delete(team);
+            teams.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new TeamInUseException();
+        }
     }
 
     // A manager must be a team manager of the same organizer, and must not manage another team.
