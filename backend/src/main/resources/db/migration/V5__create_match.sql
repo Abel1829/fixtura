@@ -1,4 +1,5 @@
--- needed for the rule that two matches cannot overlap on one pitch (see below)
+-- needed for the rule that two matches cannot overlap on one pitch
+
 create extension if not exists btree_gist;
 
 create table match (
