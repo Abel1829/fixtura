@@ -1,0 +1,113 @@
+package com.fixtura.backend.matches;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.time.OffsetDateTime;
+
+@Entity
+@Table(name = "match")
+public class Match {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "tournament_id", nullable = false, updatable = false)
+    private Long tournamentId;
+
+    @Column(name = "pitch_id", nullable = false)
+    private Long pitchId;
+
+    // The two teams are given as entries of the tournament. "Home" only means the team that is listed first.
+    @Column(name = "home_entry_id")
+    private Long homeEntryId;
+
+    @Column(name = "away_entry_id")
+    private Long awayEntryId;
+
+    @Column(name = "referee_id")
+    private Long refereeId;
+
+    @Column(name = "round_number", nullable = false)
+    private int roundNumber;
+
+    @Column(name = "starts_at", nullable = false)
+    private OffsetDateTime startsAt;
+
+    @Column(name = "ends_at", nullable = false)
+    private OffsetDateTime endsAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MatchStatus status;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private OffsetDateTime createdAt;
+
+    protected Match() {
+    }
+
+    public Match(Long tournamentId, Long pitchId, Long homeEntryId, Long awayEntryId, int roundNumber,
+                 OffsetDateTime startsAt, OffsetDateTime endsAt) {
+        this.tournamentId = tournamentId;
+        this.pitchId = pitchId;
+        this.homeEntryId = homeEntryId;
+        this.awayEntryId = awayEntryId;
+        this.roundNumber = roundNumber;
+        this.startsAt = startsAt;
+        this.endsAt = endsAt;
+        this.status = MatchStatus.SCHEDULED;
+        this.createdAt = OffsetDateTime.now();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getTournamentId() {
+        return tournamentId;
+    }
+
+    public Long getPitchId() {
+        return pitchId;
+    }
+
+    public Long getHomeEntryId() {
+        return homeEntryId;
+    }
+
+    public Long getAwayEntryId() {
+        return awayEntryId;
+    }
+
+    public Long getRefereeId() {
+        return refereeId;
+    }
+
+    public int getRoundNumber() {
+        return roundNumber;
+    }
+
+    public OffsetDateTime getStartsAt() {
+        return startsAt;
+    }
+
+    public OffsetDateTime getEndsAt() {
+        return endsAt;
+    }
+
+    public MatchStatus getStatus() {
+        return status;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
+}
