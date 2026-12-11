@@ -154,6 +154,20 @@ public class TournamentService {
                 .toList();
     }
 
+    // ---------- used when the schedule is made ----------
+
+    // The tournament of this organizer, but only while it is still a draft.
+    @Transactional(readOnly = true)
+    public Tournament getDraft(Long organizerId, Long tournamentId) {
+        return draft(organizerId, tournamentId);
+    }
+
+    // The schedule exists, so the tournament is running and its setup is locked.
+    @Transactional
+    public void start(Long organizerId, Long tournamentId) {
+        draft(organizerId, tournamentId).changeStatus(TournamentStatus.RUNNING);
+    }
+
     // ---------- helpers ----------
 
     // The tournament of this organizer, but only while it is still a draft.
