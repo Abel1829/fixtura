@@ -1,10 +1,12 @@
 package com.fixtura.backend.teams;
 
 import com.fixtura.backend.identity.CurrentUser;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 // Every method first asks the team service whether this user may reach the team.
 // A team that the user may not reach is "not found", and so are all its players.
@@ -56,12 +58,25 @@ public class PlayerService {
         return player;
     }
 
+    // The database refuses to delete a player who has events in a match.
     @Transactional
     public void delete(CurrentUser user, Long teamId, Long playerId) {
         Team team = teamService.getForUser(user, teamId);
         Player player = players.findByIdAndTeamId(playerId, team.getId())
                 .orElseThrow(PlayerNotFoundException::new);
-        players.delete(player);
+        try {
+            players.delete(player);
+            players.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new PlayerInUseException();
+        }
+    }
+
+    // For the matches module. There is no check of who asks. The caller must already have
+    // checked that the user may see the match that the player plays in.
+    @Transactional(readOnly = true)
+    public Optional<Player> findById(Long playerId) {
+        return players.findById(playerId);
     }
 
     private String cleanName(String fullName) {

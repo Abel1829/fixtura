@@ -107,12 +107,8 @@ public class TournamentService {
 
     @Transactional(readOnly = true)
     public List<ChosenPitch> listPitches(Long organizerId, Long tournamentId) {
-        Tournament tournament = get(organizerId, tournamentId);
-        return tournamentPitches.findByTournamentId(tournament.getId()).stream()
-                .map(chosen -> pitchService.get(organizerId, chosen.getPitchId()))
-                .map(pitch -> new ChosenPitch(pitch.getId(), pitch.getName(), pitch.getLocationName()))
-                .sorted(Comparator.comparing(ChosenPitch::name, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        get(organizerId, tournamentId);
+        return pitchesOfTournament(tournamentId);
     }
 
     // ---------- the teams of a tournament ----------
@@ -147,11 +143,8 @@ public class TournamentService {
 
     @Transactional(readOnly = true)
     public List<EnteredTeam> listEntries(Long organizerId, Long tournamentId) {
-        Tournament tournament = get(organizerId, tournamentId);
-        return entries.findByTournamentIdOrderBySeed(tournament.getId()).stream()
-                .map(entry -> new EnteredTeam(entry.getId(), entry.getTeamId(),
-                        teamService.getForOrganizer(organizerId, entry.getTeamId()).getName(), entry.getSeed()))
-                .toList();
+        get(organizerId, tournamentId);
+        return entriesOfTournament(tournamentId);
     }
 
     // ---------- used when the schedule is made ----------
@@ -166,6 +159,41 @@ public class TournamentService {
     @Transactional
     public void start(Long organizerId, Long tournamentId) {
         draft(organizerId, tournamentId).changeStatus(TournamentStatus.RUNNING);
+    }
+
+    // ---------- used by the other modules ----------
+    // These do not check who the caller is. The other module has already checked who may see
+    // the tournament, for example through one of its matches.
+
+    @Transactional(readOnly = true)
+    public Tournament getById(Long tournamentId) {
+        return tournaments.findById(tournamentId).orElseThrow(TournamentNotFoundException::new);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChosenPitch> pitchesOfTournament(Long tournamentId) {
+        Tournament tournament = getById(tournamentId);
+        return tournamentPitches.findByTournamentId(tournamentId).stream()
+                .map(chosen -> pitchService.get(tournament.getOrganizerId(), chosen.getPitchId()))
+                .map(pitch -> new ChosenPitch(pitch.getId(), pitch.getName(), pitch.getLocationName()))
+                .sorted(Comparator.comparing(ChosenPitch::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EnteredTeam> entriesOfTournament(Long tournamentId) {
+        Tournament tournament = getById(tournamentId);
+        return entries.findByTournamentIdOrderBySeed(tournamentId).stream()
+                .map(entry -> new EnteredTeam(entry.getId(), entry.getTeamId(),
+                        teamService.getForOrganizer(tournament.getOrganizerId(), entry.getTeamId()).getName(),
+                        entry.getSeed()))
+                .toList();
+    }
+
+    // The last match is finished, so the tournament is finished.
+    @Transactional
+    public void finish(Long tournamentId) {
+        getById(tournamentId).changeStatus(TournamentStatus.FINISHED);
     }
 
     // ---------- helpers ----------

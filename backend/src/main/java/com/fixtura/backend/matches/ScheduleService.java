@@ -9,9 +9,7 @@ import com.fixtura.backend.tournaments.TournamentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 // Makes the schedule of a tournament: who plays whom, when and where.
 @Service
@@ -19,10 +17,13 @@ public class ScheduleService {
 
     private final TournamentService tournamentService;
     private final MatchRepository matches;
+    private final MatchViewBuilder viewBuilder;
 
-    public ScheduleService(TournamentService tournamentService, MatchRepository matches) {
+    public ScheduleService(TournamentService tournamentService, MatchRepository matches,
+                           MatchViewBuilder viewBuilder) {
         this.tournamentService = tournamentService;
         this.matches = matches;
+        this.viewBuilder = viewBuilder;
     }
 
     // Everything happens in one transaction: either all the matches are saved and the tournament
@@ -60,15 +61,13 @@ public class ScheduleService {
         matches.saveAll(created);
 
         tournamentService.start(organizerId, tournamentId);
-        return views(created, teams, pitches);
+        return viewBuilder.build(created);
     }
 
     @Transactional(readOnly = true)
     public List<MatchView> list(Long organizerId, Long tournamentId) {
         tournamentService.get(organizerId, tournamentId);
-        List<EnteredTeam> teams = tournamentService.listEntries(organizerId, tournamentId);
-        List<ChosenPitch> pitches = tournamentService.listPitches(organizerId, tournamentId);
-        return views(matches.findByTournamentIdOrderByStartsAtAscIdAsc(tournamentId), teams, pitches);
+        return viewBuilder.build(matches.findByTournamentIdOrderByStartsAtAscIdAsc(tournamentId));
     }
 
     // A pitch can be chosen by two tournaments of the same organizer. They must not play on it at the
@@ -82,21 +81,5 @@ public class ScheduleService {
         if (matches.pitchesAreUsed(pitchIds, from, until)) {
             throw new ScheduleConflictException();
         }
-    }
-
-    private List<MatchView> views(List<Match> list, List<EnteredTeam> teams, List<ChosenPitch> pitches) {
-        Map<Long, String> teamNames = new HashMap<>();
-        teams.forEach(team -> teamNames.put(team.entryId(), team.teamName()));
-        Map<Long, String> pitchNames = new HashMap<>();
-        pitches.forEach(pitch -> pitchNames.put(pitch.pitchId(), pitch.name()));
-
-        return list.stream()
-                .map(match -> new MatchView(
-                        match.getId(), match.getRoundNumber(), match.getStartsAt(), match.getEndsAt(),
-                        match.getPitchId(), pitchNames.get(match.getPitchId()),
-                        match.getHomeEntryId(), teamNames.get(match.getHomeEntryId()),
-                        match.getAwayEntryId(), teamNames.get(match.getAwayEntryId()),
-                        match.getStatus().name()))
-                .toList();
     }
 }
