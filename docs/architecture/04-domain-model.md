@@ -1,7 +1,7 @@
 # Domain model
 
 Author: the Fixtura developer
-Last updated: 10 December 2026
+Last updated: 12 December 2026
 
 ## 1. Purpose of this document
 
@@ -111,6 +111,7 @@ erDiagram
   MATCH_EVENT {
     long id PK
     long match_id FK
+    long team_id FK
     long player_id FK
     long other_player_id FK
     string event_type
@@ -180,7 +181,7 @@ A knockout match cannot end in a draw. If the goals are level at full time, the 
 | **Tournament pitch** | A pitch that the organizer chose for a tournament. | A match can only use a tournament pitch. A pitch appears once in a tournament, and a pitch that a tournament uses cannot be deleted. |
 | **Entry** | The registration of a team in a tournament, with a seed that decides the byes in a knockout. | A team appears at most once in a tournament, and in only one unfinished tournament at a time. The seed is unique in the tournament and at least 1. A team that takes part in a tournament cannot be deleted. |
 | **Match** | A game between two entries on one pitch of the tournament, with a start time, an end time, a referee and a status (SCHEDULED, FIRST_HALF, HALF_TIME, SECOND_HALF or FINISHED). In a knockout it also knows the next match, and it can have penalty results. | The two entries are different. In a knockout, an entry can be empty until the winner of an earlier match is known. See the rules in section 8. |
-| **Match event** | One thing that happened in a match: a goal, an own goal, a yellow card, a red card or a substitution, with the minute, the added minutes and the players involved. | Only for players of the two teams, and only while the match is in the first or second half. |
+| **Match event** | One thing that happened in a match: a goal, an own goal, a yellow card, a red card or a substitution, with the minute, the added minutes and the players involved. | Only for players of the two teams, and only while the match is in the first or second half. The team of the player is stored with the event, so that the score can be counted. A player who was sent off or substituted takes no further part. A second yellow card for the same player in a match also adds a red card. A player who has events cannot be deleted. |
 | **Standing row** | One line of the league table for one entry in one tournament. | Derived from finished matches. Never edited by hand. |
 | **Audit entry** | A record of an important change: who changed which entity, the action, and the old and new values. | Entries are only added, never changed or deleted. |
 
@@ -241,7 +242,7 @@ Only the referee moves the match forward. When the referee ends the match, the r
 
 **During the match**
 
-7. **Events.** Events can only be added while the match is in the first or second half. The referee can remove an event that was entered by mistake while the match is in progress, and the removal is logged.
+7. **Events.** Events can only be added while the match is in the first or second half, and only for players of the two teams. A substitution has two different players of the same team. A player who was sent off or substituted takes no further part, and a second yellow card for the same player also adds a red card. The referee can remove an event that was entered by mistake while the match is in progress, and the removal is logged. Only the referee of the match records events and moves the match to its next status, one step at a time. The organizer assigns the referee and can only look at the match.
 8. **The result is live and then final.** Events are saved when the referee records them, and spectators see them at once. When the referee ends the match, the result is final. A finished match cannot be changed.
 9. **The score is derived.** The score of a match is the number of goal events for each side, with an own goal counting for the opposing side. It is never stored as a number that someone can edit.
 

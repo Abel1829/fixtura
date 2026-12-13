@@ -48,6 +48,9 @@ public class Match {
     @Column(nullable = false)
     private MatchStatus status;
 
+    @Column(name = "finished_at")
+    private OffsetDateTime finishedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -65,6 +68,18 @@ public class Match {
         this.endsAt = endsAt;
         this.status = MatchStatus.SCHEDULED;
         this.createdAt = OffsetDateTime.now();
+    }
+
+    public void assignReferee(Long refereeId) {
+        this.refereeId = refereeId;
+    }
+
+    // Moves the match to the next status. The service has already checked that this is the right one.
+    public void advanceTo(MatchStatus newStatus) {
+        this.status = newStatus;
+        if (newStatus == MatchStatus.FINISHED) {
+            this.finishedAt = OffsetDateTime.now();
+        }
     }
 
     public Long getId() {
@@ -105,6 +120,10 @@ public class Match {
 
     public MatchStatus getStatus() {
         return status;
+    }
+
+    public OffsetDateTime getFinishedAt() {
+        return finishedAt;
     }
 
     public OffsetDateTime getCreatedAt() {
