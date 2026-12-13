@@ -113,3 +113,5 @@ docker compose stop
 | [Decision record 005](docs/decisions/005-conventions-for-endpoints-that-own-data.md) | The conventions for endpoints that own data |
 | [Decision record 006](docs/decisions/006-two-roles-on-one-endpoint.md) | How two roles share one endpoint |
 | [Decision record 007](docs/decisions/007-tournament-setup-is-a-draft.md) | Why a tournament is set up as a draft |
+| [Decision record 008](docs/decisions/008-league-schedule-with-the-circle-method.md) | How the league schedule is made |
+| [Decision record 009](docs/decisions/009-live-matches.md) | How a live match works |

@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 9 December 2026
+Last updated: 12 December 2026
 
 ## 1. Purpose of this document
 
@@ -65,7 +65,7 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, and `tournaments` uses `pitches`, `teams` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, `tournaments` uses `pitches`, `teams` and `common`, and `matches` uses `tournaments`, `teams`, `identity` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
 
 ### 3.5 Pitches
 
@@ -123,11 +123,52 @@ Purpose: setting up a tournament: its details, the pitches that it uses and the 
 | Service | `tournaments/TournamentService.java` | All the rules. A tournament can only be changed while it is a draft. Pitches and teams must belong to the same organizer. A team plays in one unfinished tournament at a time. Seeds are unique. |
 | Endpoints | `tournaments/TournamentController.java` | `/api/tournaments`, `/api/tournaments/{id}/pitches` and `/api/tournaments/{id}/entries`. The rule `hasRole('ORGANIZER')` is on the class. |
 | Messages | `tournaments/TournamentRequest.java`, `TournamentResponse.java`, `PitchChoiceRequest.java`, `ChosenPitch.java`, `EntryRequest.java`, `EnteredTeam.java` | What goes in and out. |
-| Errors | `tournaments/InvalidTournamentException.java`, `../../backend/src/main/java/com/fixtura/backend/tournaments/TournamentNotFoundException.java`, `TournamentLockedException.java`, `TournamentNameAlreadyUsedException.java`, `PitchAlreadyChosenException.java`, `ChosenPitchNotFoundException.java`, `TeamAlreadyEnteredException.java`, `TeamInAnotherTournamentException.java`, `SeedAlreadyUsedException.java`, `EntryNotFoundException.java` | 400, 404 and 409. |
+| Errors | `tournaments/InvalidTournamentException.java`, `TournamentNotFoundException.java`, `TournamentLockedException.java`, `TournamentNameAlreadyUsedException.java`, `PitchAlreadyChosenException.java`, `ChosenPitchNotFoundException.java`, `TeamAlreadyEnteredException.java`, `TeamInAnotherTournamentException.java`, `SeedAlreadyUsedException.java`, `EntryNotFoundException.java` | 400, 404 and 409. |
 | Messages for deletes | `pitches/PitchInUseException.java`, `teams/TeamInUseException.java`, and the changed `delete` methods of `PitchService` and `TeamService` | A pitch or a team that a tournament uses cannot be deleted, and the answer says why. |
 | Tests | `test/.../tournaments/TournamentServiceTest.java`, `TournamentApiTest.java` | The rules of the service, and the whole API: 401 without a token, 403 for a referee and a team manager, 404 for another organizer, and 409 for a started tournament. |
 
 Related documents: the entities `TOURNAMENT`, `TOURNAMENT_PITCH` and `ENTRY` in `04-domain-model.md`, and `docs/decisions/007-tournament-setup-is-a-draft.md`.
+
+### 3.9 Matches and the league schedule
+
+Purpose: the matches of a tournament. This slice makes the schedule of a league: who plays whom, when and where. Live events and results come next.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V5__create_match.sql` | Creates the `match` table. The database checks the status and that a match ends after it starts. An exclusion constraint refuses two matches that overlap on the same pitch, and a match may start when the other ends. |
+| Entity | `matches/Match.java`, `matches/MatchStatus.java` | One row of `match`, with the five statuses of a match. The teams are entries, and the referee is empty until one is assigned. |
+| Repository | `matches/MatchRepository.java` | Finds the matches of a tournament, and tells whether a pitch is used in a period. |
+| Pairs | `matches/LeagueScheduler.java` | The circle method. It only works with numbers: for a number of teams it gives the rounds and the pairs, with the home team first. |
+| Time and pitches | `matches/SlotPlanner.java` | Puts the pairs of the rounds into slots and onto pitches. It only works with numbers and times. |
+| Service | `matches/ScheduleService.java` | Makes the schedule in one transaction: checks the tournament, plans, checks that the pitches are free, saves the matches, and starts the tournament. It also lists the matches with the names of teams and pitches. |
+| Endpoints | `matches/MatchController.java` | `POST /api/tournaments/{id}/schedule` and `GET /api/tournaments/{id}/matches`. The rule `hasRole('ORGANIZER')` is on the class. |
+| View | `matches/MatchView.java` | A match with the names of the teams and the pitch. |
+| Error | `matches/ScheduleConflictException.java` | 409 when another tournament uses a chosen pitch at these times. |
+| Changed | `tournaments/TournamentService.java` (`getDraft`, `start`) | Lets the schedule read a draft and start it. |
+| Tests | `test/.../matches/LeagueSchedulerTest.java`, `SlotPlannerTest.java`, `MatchRepositoryTest.java`, `ScheduleServiceTest.java`, `ScheduleApiTest.java` | The pairs and the placement for many sizes, what the database refuses, the schedule for 4, 5 and 64 teams (under ten seconds), and the API with 401, 403 and 404. |
+
+Related documents: the entity `MATCH` and rule 1 in `04-domain-model.md`, and `docs/decisions/008-league-schedule-with-the-circle-method.md`.
+
+### 3.10 Live matches
+
+Purpose: the referee plays a match: the status moves, events are recorded, and the score is counted. The organizer assigns the referee and can look at the match.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V6__create_match_event.sql` | Adds the finish time to `match` and creates `match_event`. The database checks the type of the event, the minute (0 to 130), the added minutes (0 to 30), and that only a substitution has a second player, who is a different one. |
+| Statuses | `matches/MatchStatus.java` | The five statuses in order. `next()` gives the next one and `isInPlay()` tells whether events may be recorded. |
+| Events | `matches/MatchEvent.java`, `matches/EventType.java`, `matches/MatchEventRepository.java` | One row of `match_event` and the five types. The team of the player is stored with the event. |
+| Score | `matches/ScoreCalculator.java` | Counts the score from the goals. It has no dependencies and is never stored. |
+| Match rules | `matches/MatchService.java` | Who reaches a match (the organizer of the tournament, the referee of the match). Assigning a referee: he must belong to the organizer and have no other match at that time. Moving the status one step at a time, and finishing the tournament after its last match. |
+| Event rules | `matches/MatchEventService.java` | Records and removes events with all the checks, and gives the match with its score and events (`details`). |
+| Names | `matches/MatchViewBuilder.java` | Gives matches the names of the teams and pitches. It is also used by the schedule. |
+| Endpoints | `matches/LiveMatchController.java` | `PUT /api/matches/{id}/referee` (organizer), `GET /api/referee/matches` (referee), `GET /api/matches/{id}` (organizer and referee), `POST /api/matches/{id}/start`, `half-time`, `second-half`, `end` and `events`, and `DELETE /api/matches/{id}/events/{eventId}` (referee). The rule `hasRole('REFEREE')` is on the class. |
+| Messages | `matches/RefereeRequest.java`, `EventRequest.java`, `EventView.java`, `MatchDetails.java`, `MatchView.java` | What goes in and out. |
+| Errors | `matches/InvalidMatchException.java`, `MatchNotFoundException.java`, `InvalidMatchStateException.java`, `MatchNotInPlayException.java`, `RefereeBusyException.java`, `InvalidEventException.java`, `EventNotFoundException.java`, and `teams/PlayerInUseException.java` | 400, 404 and 409. |
+| Changed | `tournaments/TournamentService.java` (`getById`, `pitchesOfTournament`, `entriesOfTournament`, `finish`), `teams/PlayerService.java` (`findById`, a clear message when a player has events), `matches/Match.java`, `matches/MatchRepository.java`, `matches/ScheduleService.java` | What the live match needs from the other modules. |
+| Tests | `test/.../matches/MatchStatusTest.java`, `ScoreCalculatorTest.java`, `LiveMatchServiceTest.java`, `LiveMatchApiTest.java` | The order of the statuses, the counting of the score, every rule of the events, and the API for every role: 401, 403 and 404. |
+
+Related documents: the entities `MATCH` and `MATCH_EVENT` and rules 1, 7, 8, 9 and 12 in `04-domain-model.md`, and `docs/decisions/009-live-matches.md`.
 
 ## 4. Related documents
 
@@ -138,3 +179,5 @@ Related documents: the entities `TOURNAMENT`, `TOURNAMENT_PITCH` and `ENTRY` in 
 - `docs/decisions/005-conventions-for-endpoints-that-own-data.md`: the conventions that every module follows.
 - `docs/decisions/006-two-roles-on-one-endpoint.md`: how two roles share one endpoint.
 - `docs/decisions/007-tournament-setup-is-a-draft.md`: why a tournament is set up as a draft.
+- `docs/decisions/008-league-schedule-with-the-circle-method.md`: how the league schedule is made.
+- `docs/decisions/009-live-matches.md`: how a live match works.
