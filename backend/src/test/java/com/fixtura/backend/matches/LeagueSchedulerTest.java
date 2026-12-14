@@ -97,8 +97,10 @@ class LeagueSchedulerTest {
                     homeMinusAway.merge(pairing.away(), -1, Integer::sum);
                 }
             }
-            assertThat(homeMinusAway.values()).allSatisfy(difference ->
-                    assertThat(Math.abs(difference)).as("%s teams", teams).isLessThanOrEqualTo(2));
+            // A variable that changes in the loop cannot be used inside a lambda, so the check is a plain loop.
+            for (int difference : homeMinusAway.values()) {
+                assertThat(Math.abs(difference)).as("%s teams", teams).isLessThanOrEqualTo(2);
+            }
         }
     }
 
