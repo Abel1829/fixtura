@@ -115,3 +115,4 @@ docker compose stop
 | [Decision record 007](docs/decisions/007-tournament-setup-is-a-draft.md) | Why a tournament is set up as a draft |
 | [Decision record 008](docs/decisions/008-league-schedule-with-the-circle-method.md) | How the league schedule is made |
 | [Decision record 009](docs/decisions/009-live-matches.md) | How a live match works |
+| [Decision record 010](docs/decisions/010-the-league-table-is-counted-on-every-read.md) | Why the league table is not stored |
