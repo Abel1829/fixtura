@@ -20,9 +20,11 @@ import java.util.List;
 public class MatchController {
 
     private final ScheduleService scheduleService;
+    private final StandingsService standingsService;
 
-    public MatchController(ScheduleService scheduleService) {
+    public MatchController(ScheduleService scheduleService, StandingsService standingsService) {
         this.scheduleService = scheduleService;
+        this.standingsService = standingsService;
     }
 
     // Makes the schedule and starts the tournament. It can only be done once.
@@ -35,5 +37,12 @@ public class MatchController {
     @GetMapping("/matches")
     public List<MatchView> list(@AuthenticationPrincipal Jwt jwt, @PathVariable Long tournamentId) {
         return scheduleService.list(CurrentUser.from(jwt).id(), tournamentId);
+    }
+
+    // The league table, counted from the finished matches.
+    @GetMapping("/standings")
+    public List<StandingsCalculator.StandingRow> standings(@AuthenticationPrincipal Jwt jwt,
+                                                           @PathVariable Long tournamentId) {
+        return standingsService.forOrganizer(CurrentUser.from(jwt).id(), tournamentId);
     }
 }
