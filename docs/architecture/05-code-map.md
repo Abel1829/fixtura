@@ -170,6 +170,20 @@ Purpose: the referee plays a match: the status moves, events are recorded, and t
 
 Related documents: the entities `MATCH` and `MATCH_EVENT` and rules 1, 7, 8, 9 and 12 in `04-domain-model.md`, and `docs/decisions/009-live-matches.md`.
 
+### 3.11 Standings
+
+Purpose: the league table, counted from the finished matches. Nothing is stored.
+
+| Part | Location | What it does |
+|---|---|---|
+| Counting | `matches/StandingsCalculator.java` | Counts played, won, drawn, lost, goals for and against, goal difference and points, and ranks the teams: points, then goal difference, then goals scored, then name. It has no dependencies. |
+| Service | `matches/StandingsService.java` | Reads the finished matches of a league and their events, counts the score of each match with `ScoreCalculator`, and gives the results to the counting. A knockout has no table. |
+| Endpoint | `matches/MatchController.java` | `GET /api/tournaments/{id}/standings` for the organizer of the tournament. |
+| Changed | `matches/MatchRepository.java`, `matches/MatchEventRepository.java` | Finished matches of a tournament, and the events of many matches in one query. |
+| Tests | `test/.../matches/StandingsCalculatorTest.java`, `StandingsServiceTest.java`, `StandingsApiTest.java` | The ranking rules with small examples, a league of three teams played to the end, an own goal, unfinished matches, and the API for every role. |
+
+Related documents: the entity `STANDING_ROW` and rule 10 in `04-domain-model.md`, and `docs/decisions/010-the-league-table-is-counted-on-every-read.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -181,3 +195,4 @@ Related documents: the entities `MATCH` and `MATCH_EVENT` and rules 1, 7, 8, 9 a
 - `docs/decisions/007-tournament-setup-is-a-draft.md`: why a tournament is set up as a draft.
 - `docs/decisions/008-league-schedule-with-the-circle-method.md`: how the league schedule is made.
 - `docs/decisions/009-live-matches.md`: how a live match works.
+- `docs/decisions/010-the-league-table-is-counted-on-every-read.md`: why the league table is not stored.
