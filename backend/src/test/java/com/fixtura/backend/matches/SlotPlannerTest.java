@@ -73,4 +73,16 @@ class SlotPlannerTest {
         assertThatThrownBy(() -> SlotPlanner.plan(LeagueScheduler.schedule(4, false), 0, KICKOFF, 90, 15))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void givesEachMatchOfEachRoundASlotWhenOnlyTheNumberOfMatchesIsKnown() {
+        // a knockout of 5 teams: one match in the first round, two in the second, one in the final
+        List<SlotPlanner.Slot> slots = SlotPlanner.slots(List.of(1, 2, 1), 2, KICKOFF, 90, 15);
+
+        assertThat(slots).extracting(SlotPlanner.Slot::round).containsExactly(1, 2, 2, 3);
+        assertThat(slots).extracting(SlotPlanner.Slot::indexInRound).containsExactly(0, 0, 1, 0);
+        assertThat(slots).extracting(slot -> slot.startsAt().toLocalTime().toString())
+                .containsExactly("10:00", "11:45", "11:45", "13:30");
+        assertThat(slots).extracting(SlotPlanner.Slot::pitchIndex).containsExactly(0, 0, 1, 0);
+    }
 }
