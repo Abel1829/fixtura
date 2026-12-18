@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 ## 1. Purpose of this document
 
@@ -184,6 +184,23 @@ Purpose: the league table, counted from the finished matches. Nothing is stored.
 
 Related documents: the entity `STANDING_ROW` and rule 10 in `04-domain-model.md`, and `docs/decisions/010-the-league-table-is-counted-on-every-read.md`.
 
+### 3.12 The knockout bracket
+
+Purpose: the schedule of a knockout. The whole bracket is made at once, with the teams that are already known. The winners moving forward and the penalties come in the next step.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V7__add_next_match.sql` | Adds the next match and the place in it (`HOME` or `AWAY`) to `match`. The database checks that both are given together, or neither (the final). |
+| Bracket | `matches/KnockoutBracket.java` | Works out the matches of the bracket for a number of teams: the pairs of the first round with the seeds 1 v 8, 4 v 5 and so on, the byes for the best seeds, and where the winner of each match goes. It has no dependencies. |
+| Timetable | `matches/SlotPlanner.java` (`slots`) | Gives each match of each round a slot, a pitch and a time. The league uses the same method. |
+| Entity | `matches/Match.java`, `matches/MatchSide.java` | The link to the next match, and the side (home or away). |
+| Service | `matches/ScheduleService.java` | Makes the schedule of a league or of a knockout in one transaction. The knockout is saved from the final backwards, so each match knows the id of the next one. |
+| Views | `matches/MatchView.java`, `matches/MatchViewBuilder.java` | A match shows its next match, and a team can be empty until the winner is known. |
+| Rules | `matches/MatchService.java`, `matches/MatchEventService.java` | A match that does not have both teams cannot be started. It is shown with a score of 0 to 0 and no events. |
+| Tests | `test/.../matches/KnockoutBracketTest.java`, `SlotPlannerTest.java`, `ScheduleServiceTest.java`, `ScheduleApiTest.java`, `LiveMatchServiceTest.java` | The bracket for all sizes from 2 to 64 teams, the byes, the links between the matches, the times of the rounds, and the API. |
+
+Related documents: section 4.2 and the entity `MATCH` in `04-domain-model.md`, and `docs/decisions/011-the-knockout-bracket.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -196,3 +213,4 @@ Related documents: the entity `STANDING_ROW` and rule 10 in `04-domain-model.md`
 - `docs/decisions/008-league-schedule-with-the-circle-method.md`: how the league schedule is made.
 - `docs/decisions/009-live-matches.md`: how a live match works.
 - `docs/decisions/010-the-league-table-is-counted-on-every-read.md`: why the league table is not stored.
+- `docs/decisions/011-the-knockout-bracket.md`: how the knockout bracket is made.
