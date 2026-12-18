@@ -1,7 +1,7 @@
 # Domain model
 
 Author: the Fixtura developer
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 ## 1. Purpose of this document
 
@@ -163,7 +163,7 @@ The table is calculated from the finished matches.
 
 ### 4.2 Knockout
 
-The teams are placed in a bracket of single elimination. If the number of teams is not a power of two (2, 4, 8, 16 and so on), the bracket is filled up with **byes**. A bye is a free pass: the team goes straight to the next round. The teams with the best seed receive the byes.
+The teams are placed in a bracket of single elimination. If the number of teams is not a power of two (2, 4, 8, 16 and so on), the bracket is filled up with **byes**. A bye is a free pass: the team goes straight to the next round. The teams with the best seed receive the byes. The seeds are placed so that the best ones meet late: with 8 places the first round is 1 against 8, 4 against 5, 2 against 7 and 3 against 6, so seeds 1 and 2 can only meet in the final. A knockout of n teams has exactly n minus 1 matches. The whole bracket is made when the schedule is made: the matches of the later rounds already have a time and a pitch, and they are filled with their teams when the winners of the earlier matches are known.
 
 Every match knows which match comes next (`next_match_id`) and whether the winner takes the first or the second place in it (`next_match_slot`). When a match is finished, the winner is placed into the next match automatically. The winner of the final is the champion, and the tournament becomes FINISHED.
 

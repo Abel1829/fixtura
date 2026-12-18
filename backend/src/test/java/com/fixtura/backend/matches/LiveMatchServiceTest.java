@@ -254,6 +254,31 @@ class LiveMatchServiceTest {
         assertThat(tournamentService.get(anna.id(), threeTeams.getId()).getStatus()).isEqualTo(TournamentStatus.RUNNING);
     }
 
+    @Test
+    void doesNotStartAMatchWhoseTeamsAreNotKnownYet() {
+        Tournament cup = tournamentService.create(anna.id(),
+                new TournamentRequest("Cup", "KNOCKOUT", false, KICKOFF.plusDays(20), null, null));
+        tournamentService.choosePitch(anna.id(), cup.getId(), pitchTwo.getId());
+        for (int i = 0; i < 4; i++) {
+            counter++;
+            Team team = teamService.create(anna.id(), "Cup Team " + counter, null);
+            tournamentService.enterTeam(anna.id(), cup.getId(), team.getId(), null);
+        }
+        scheduleService.generate(anna.id(), cup.getId());
+        // two matches in the first round and the final, which is the last one in time
+        Match finalMatch = matchRepository.findByTournamentIdOrderByStartsAtAscIdAsc(cup.getId()).get(2);
+        matchService.assignReferee(anna.id(), finalMatch.getId(), marcoId);
+
+        assertThatThrownBy(() -> matchService.advance(marco, finalMatch.getId(), MatchStatus.FIRST_HALF))
+                .isInstanceOf(InvalidMatchStateException.class);
+
+        MatchDetails details = eventService.details(anna, finalMatch.getId());
+        assertThat(details.match().homeTeam()).isNull();
+        assertThat(details.homeScore()).isZero();
+        assertThat(details.awayScore()).isZero();
+        assertThat(details.events()).isEmpty();
+    }
+
     // ---------- the events and the score ----------
 
     @Test

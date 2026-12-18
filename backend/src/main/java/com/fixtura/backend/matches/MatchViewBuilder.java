@@ -47,7 +47,8 @@ public class MatchViewBuilder {
                         match.getPitchId(), pitchNames.get(match.getTournamentId()).get(match.getPitchId()),
                         match.getHomeEntryId(), teamNames.get(match.getTournamentId()).get(match.getHomeEntryId()),
                         match.getAwayEntryId(), teamNames.get(match.getTournamentId()).get(match.getAwayEntryId()),
-                        match.getStatus().name(), match.getRefereeId()))
+                        match.getStatus().name(), match.getRefereeId(),
+                        match.getNextMatchId(), match.getNextMatchSlot() == null ? null : match.getNextMatchSlot().name()))
                 .toList();
     }
 }
