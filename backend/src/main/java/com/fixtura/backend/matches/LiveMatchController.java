@@ -71,6 +71,15 @@ public class LiveMatchController {
         return advance(jwt, matchId, MatchStatus.FINISHED);
     }
 
+    // The result of the penalty shoot-out of a knockout match that is level. It is recorded before the match ends.
+    @PutMapping("/matches/{matchId}/penalties")
+    public MatchDetails penalties(@AuthenticationPrincipal Jwt jwt, @PathVariable Long matchId,
+                                  @RequestBody PenaltiesRequest request) {
+        CurrentUser referee = CurrentUser.from(jwt);
+        matchService.recordPenalties(referee, matchId, request.homePenalties(), request.awayPenalties());
+        return eventService.details(referee, matchId);
+    }
+
     @PostMapping("/matches/{matchId}/events")
     @ResponseStatus(HttpStatus.CREATED)
     public MatchDetails record(@AuthenticationPrincipal Jwt jwt, @PathVariable Long matchId,
