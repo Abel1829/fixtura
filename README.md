@@ -117,3 +117,4 @@ docker compose stop
 | [Decision record 009](docs/decisions/009-live-matches.md) | How a live match works |
 | [Decision record 010](docs/decisions/010-the-league-table-is-counted-on-every-read.md) | Why the league table is not stored |
 | [Decision record 011](docs/decisions/011-the-knockout-bracket.md) | How the knockout bracket is made |
+| [Decision record 012](docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md) | Penalties and the winner of a knockout match |

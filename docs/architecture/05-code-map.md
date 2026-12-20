@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 13 December 2026
+Last updated: 14 December 2026
 
 ## 1. Purpose of this document
 
@@ -201,6 +201,22 @@ Purpose: the schedule of a knockout. The whole bracket is made at once, with the
 
 Related documents: section 4.2 and the entity `MATCH` in `04-domain-model.md`, and `docs/decisions/011-the-knockout-bracket.md`.
 
+### 3.13 Penalties, the winner and the champion
+
+Purpose: a knockout is played to the end. A level match goes to penalties, the winner moves to the next match, and the final finishes the tournament.
+
+| Part | Location | What it does |
+|---|---|---|
+| Migration | `db/migration/V8__add_penalties.sql` | Adds the penalties to `match`. The database checks that both numbers are given or none, that they are between 0 and 30, and that they are different. |
+| Winner | `matches/KnockoutWinner.java` | Decides the winner from the goals and the penalties. It has no dependencies. |
+| Entity | `matches/Match.java` | The penalties, and the placing of a team into one of its two places. |
+| Service | `matches/MatchService.java` | `recordPenalties` (knockout only, second half, level match, two different numbers). When a knockout match ends, a level match must have penalties, old penalties are cleared when the score is not level, and the winner is placed into the next match. The last finished match finishes the tournament. `scoreOf` counts the score of a match. |
+| Endpoint | `matches/LiveMatchController.java`, `matches/PenaltiesRequest.java` | `PUT /api/matches/{id}/penalties` for the referee of the match. |
+| View | `matches/MatchView.java` | A match shows its penalties. |
+| Tests | `test/.../matches/KnockoutWinnerTest.java`, `KnockoutPlayServiceTest.java`, `PenaltiesApiTest.java` | Who wins, the winner moving to the right place, penalties for the home and the away team, every invalid case, old penalties being forgotten, knockouts of 2, 3, 4, 5, 6, 8 and 13 teams played to the end, and the API for every role. |
+
+Related documents: rules 11 and 12 in `04-domain-model.md`, and `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -214,3 +230,4 @@ Related documents: section 4.2 and the entity `MATCH` in `04-domain-model.md`, a
 - `docs/decisions/009-live-matches.md`: how a live match works.
 - `docs/decisions/010-the-league-table-is-counted-on-every-read.md`: why the league table is not stored.
 - `docs/decisions/011-the-knockout-bracket.md`: how the knockout bracket is made.
+- `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`: penalties and the winner of a knockout match.
