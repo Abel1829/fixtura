@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 ## 1. Purpose of this document
 
@@ -65,7 +65,7 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, `tournaments` uses `pitches`, `teams` and `common`, and `matches` uses `tournaments`, `teams`, `identity` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, `tournaments` uses `pitches`, `teams` and `common`, `matches` uses `tournaments`, `teams`, `identity` and `common`, and `publicapi` uses `matches`, `tournaments` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
 
 ### 3.5 Pitches
 
@@ -217,6 +217,25 @@ Purpose: a knockout is played to the end. A level match goes to penalties, the w
 
 Related documents: rules 11 and 12 in `04-domain-model.md`, and `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`.
 
+### 3.14 The public API for spectators
+
+Purpose: everything that spectators can see, without a login. It is the only part that is open to everybody.
+
+| Part | Location | What it does |
+|---|---|---|
+| Security | `auth/SecurityConfig.java` | Opens `GET /api/public/**` and nothing else. |
+| Endpoints | `publicapi/PublicController.java` | The seven addresses: the tournaments, one tournament, its matches, its table, its bracket, one match, and the matches that are being played now. Every answer may be kept for three seconds (`Cache-Control: max-age=3, public`). |
+| Rules | `publicapi/PublicService.java` | A tournament is public when it is not a draft. A draft is "not found". A bracket exists only for a knockout, and a table only for a league. |
+| Answers | `publicapi/PublicTournament.java`, `PublicTournamentDetails.java`, `PublicTeam.java`, `PublicPitch.java`, `PublicMatch.java`, `PublicMatchDetails.java`, `PublicRound.java`, `PublicBracket.java` | The public shape of the data. It has no organizer, referee, email or owner. |
+| Matches | `publicapi/PublicMatchBuilder.java` | Turns matches into public matches, with the names and the score, looking up the names of a tournament only once. |
+| Names of rounds | `publicapi/RoundNames.java` | Round of 16, Quarter-finals, Semi-finals and Final. It has no dependencies. |
+| Scores | `matches/MatchScoreService.java` | Counts the score of many matches in one go. The league table uses it as well. |
+| Reading | `matches/MatchQueryService.java`, `matches/MatchEventService.java` (`eventsOf`), `tournaments/TournamentService.java` (`listPublic`) | The matches, the events and the tournaments that the public pages need. |
+| Changed | `matches/StandingsService.java`, `matches/MatchRepository.java`, `tournaments/TournamentRepository.java` | The table now uses the shared score counting. |
+| Tests | `test/.../publicapi/RoundNamesTest.java`, `PublicApiTest.java` | A draft is hidden everywhere, nothing private is shown, the scores, the table, the bracket with round names, the live view and the live list, the cache header, and that only the reading addresses are open. |
+
+Related documents: rule 13 in `04-domain-model.md`, and `docs/decisions/013-the-public-api-for-spectators.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -231,3 +250,4 @@ Related documents: rules 11 and 12 in `04-domain-model.md`, and `docs/decisions/
 - `docs/decisions/010-the-league-table-is-counted-on-every-read.md`: why the league table is not stored.
 - `docs/decisions/011-the-knockout-bracket.md`: how the knockout bracket is made.
 - `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`: penalties and the winner of a knockout match.
+- `docs/decisions/013-the-public-api-for-spectators.md`: what spectators can see.

@@ -97,6 +97,20 @@ Press `Ctrl+C` in the terminal where the application runs, then:
 docker compose stop
 ```
 
+## The addresses for spectators
+
+Spectators do not log in. These addresses only read, and a tournament is shown as soon as it is not a draft any more.
+
+| Address | Shows |
+|---|---|
+| `GET /api/public/tournaments` | The tournaments |
+| `GET /api/public/tournaments/{id}` | A tournament with its teams and pitches |
+| `GET /api/public/tournaments/{id}/matches` | Its matches, with the score |
+| `GET /api/public/tournaments/{id}/standings` | The league table |
+| `GET /api/public/tournaments/{id}/bracket` | The knockout bracket, by round |
+| `GET /api/public/matches/{id}` | The live view of a match, with its events |
+| `GET /api/public/live` | The matches that are being played now |
+
 ## Documentation
 
 | Document | Content |
@@ -118,3 +132,4 @@ docker compose stop
 | [Decision record 010](docs/decisions/010-the-league-table-is-counted-on-every-read.md) | Why the league table is not stored |
 | [Decision record 011](docs/decisions/011-the-knockout-bracket.md) | How the knockout bracket is made |
 | [Decision record 012](docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md) | Penalties and the winner of a knockout match |
+| [Decision record 013](docs/decisions/013-the-public-api-for-spectators.md) | What spectators can see |
