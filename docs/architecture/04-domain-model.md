@@ -1,7 +1,7 @@
 # Domain model
 
 Author: the Fixtura developer
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 ## 1. Purpose of this document
 
@@ -254,7 +254,7 @@ Only the referee moves the match forward. When the referee ends the match, the r
 
 **Access and audit**
 
-13. **Ownership.** An organizer sees and changes only their own pitches, teams, tournaments and matches. A team manager acts only on their own team. A referee acts only on the matches assigned to them.
+13. **Ownership.** An organizer sees and changes only their own pitches, teams, tournaments and matches. A team manager acts only on their own team. A referee acts only on the matches assigned to them. A spectator only reads tournaments that are not a draft, and never sees the organizer, the referees, the team managers or any email.
 14. **Audit.** Every change to a result, a fixture, a match status or a user adds an audit entry, with the user, the time, and the old and new values.
 
 ## 9. Planned extensions
