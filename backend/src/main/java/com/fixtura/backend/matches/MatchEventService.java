@@ -106,6 +106,13 @@ public class MatchEventService {
         return new MatchDetails(view, score.home(), score.away(), views);
     }
 
+    // The events of a match, in the order of the minute. There is no check of who asks.
+    // The caller has already checked that the match may be seen.
+    @Transactional(readOnly = true)
+    public List<EventView> eventsOf(Long matchId) {
+        return events.findByMatchIdOrderByMinuteAscAddedMinuteAscIdAsc(matchId).stream().map(this::view).toList();
+    }
+
     private EventView view(MatchEvent event) {
         return new EventView(event.getId(), event.getEventType().name(), event.getMinute(), event.getAddedMinute(),
                 event.getTeamId(), event.getPlayerId(), nameOf(event.getPlayerId()),

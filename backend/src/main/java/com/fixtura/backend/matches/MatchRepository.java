@@ -16,6 +16,8 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     List<Match> findByTournamentIdAndStatus(Long tournamentId, MatchStatus status);
 
+    List<Match> findByStatusInOrderByStartsAtAscIdAsc(Collection<MatchStatus> statuses);
+
     long countByTournamentIdAndStatusNot(Long tournamentId, MatchStatus status);
 
     // Is this referee already in another match that overlaps this period?

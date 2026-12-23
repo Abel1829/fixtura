@@ -8,8 +8,6 @@ import com.fixtura.backend.tournaments.TournamentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,13 +18,13 @@ public class StandingsService {
 
     private final TournamentService tournamentService;
     private final MatchRepository matches;
-    private final MatchEventRepository events;
+    private final MatchScoreService scoreService;
 
     public StandingsService(TournamentService tournamentService, MatchRepository matches,
-                            MatchEventRepository events) {
+                            MatchScoreService scoreService) {
         this.tournamentService = tournamentService;
         this.matches = matches;
-        this.events = events;
+        this.scoreService = scoreService;
     }
 
     // For the organizer of the tournament.
@@ -45,29 +43,14 @@ public class StandingsService {
         }
 
         List<EnteredTeam> entered = tournamentService.entriesOfTournament(tournamentId);
-        Map<Long, EnteredTeam> teamOfEntry = new HashMap<>();
-        entered.forEach(team -> teamOfEntry.put(team.entryId(), team));
-
         List<Match> finished = matches.findByTournamentIdAndStatus(tournamentId, MatchStatus.FINISHED);
-        Map<Long, List<MatchEvent>> eventsOfMatch = new HashMap<>();
-        if (!finished.isEmpty()) {
-            List<Long> ids = finished.stream().map(Match::getId).toList();
-            for (MatchEvent event : events.findByMatchIdIn(ids)) {
-                eventsOfMatch.computeIfAbsent(event.getMatchId(), id -> new ArrayList<>()).add(event);
-            }
-        }
+        Map<Long, ScoreCalculator.Score> scores = scoreService.scoresOf(finished);
 
-        List<StandingsCalculator.MatchResult> results = new ArrayList<>();
-        for (Match match : finished) {
-            Long homeTeamId = teamOfEntry.get(match.getHomeEntryId()).teamId();
-            Long awayTeamId = teamOfEntry.get(match.getAwayEntryId()).teamId();
-            List<ScoreCalculator.ScoringEvent> scoring = eventsOfMatch.getOrDefault(match.getId(), List.of()).stream()
-                    .map(event -> new ScoreCalculator.ScoringEvent(event.getEventType(), event.getTeamId()))
-                    .toList();
-            ScoreCalculator.Score score = ScoreCalculator.calculate(homeTeamId, awayTeamId, scoring);
-            results.add(new StandingsCalculator.MatchResult(
-                    match.getHomeEntryId(), match.getAwayEntryId(), score.home(), score.away()));
-        }
+        List<StandingsCalculator.MatchResult> results = finished.stream()
+                .map(match -> new StandingsCalculator.MatchResult(
+                        match.getHomeEntryId(), match.getAwayEntryId(),
+                        scores.get(match.getId()).home(), scores.get(match.getId()).away()))
+                .toList();
 
         List<StandingsCalculator.TeamEntry> teams = entered.stream()
                 .map(team -> new StandingsCalculator.TeamEntry(team.entryId(), team.teamId(), team.teamName()))
