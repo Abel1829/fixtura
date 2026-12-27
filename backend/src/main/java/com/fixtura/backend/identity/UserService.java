@@ -71,6 +71,11 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public boolean isEmailUsed(String email) {
+        return users.existsByEmail(normalize(email));
+    }
+
+    @Transactional(readOnly = true)
     public Optional<AppUser> findById(Long id) {
         return users.findById(id);
     }

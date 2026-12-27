@@ -87,7 +87,22 @@ cd backend
 .\gradlew.bat test
 ```
 
-The database must be running, because the tests start the application.
+The database must be running, because the tests start the application. The tests use their own database, `fixtura_test`, so they never touch the data of the application. The compose file creates it when the database is created for the first time. For a database that already exists, create it once:
+
+```
+docker exec -it fixtura-db psql -U fixtura -d fixtura -c "create database fixtura_test;"
+```
+
+### Load the demo data
+
+To fill the application with an example (a league with a match in the second half, a knockout with the final to come, and a draft), start it with the profile `demo`:
+
+```
+cd backend
+.\gradlew.bat bootRun --args="--spring.profiles.active=demo"
+```
+
+The example is loaded once. You can log in as `demo.organizer@fixtura.demo`, `demo.referee1@fixtura.demo`, `demo.referee2@fixtura.demo` or `demo.manager@fixtura.demo`, all with the password `demo-password`. The profile is only for development.
 
 ### Stop everything
 
@@ -133,3 +148,4 @@ Spectators do not log in. These addresses only read, and a tournament is shown a
 | [Decision record 011](docs/decisions/011-the-knockout-bracket.md) | How the knockout bracket is made |
 | [Decision record 012](docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md) | Penalties and the winner of a knockout match |
 | [Decision record 013](docs/decisions/013-the-public-api-for-spectators.md) | What spectators can see |
+| [Decision record 014](docs/decisions/014-test-database-demo-data-and-website-access.md) | The test database, the demo data and the access for the website |

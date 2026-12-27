@@ -39,4 +39,6 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// The tests use their own database, so they never touch the data of the application.
+	systemProperty 'spring.datasource.url', 'jdbc:postgresql://localhost:5434/fixtura_test'
 }

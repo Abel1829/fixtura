@@ -1,7 +1,7 @@
 # Code map
 
 Author: the Fixtura developer
-Last updated: 15 December 2026
+Last updated: 25 December 2026
 
 ## 1. Purpose of this document
 
@@ -65,7 +65,7 @@ Related documents: `docs/decisions/004-role-checks-on-controller-methods.md`.
 
 ### 3.4 Dependency direction
 
-The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, `tournaments` uses `pitches`, `teams` and `common`, `matches` uses `tournaments`, `teams`, `identity` and `common`, and `publicapi` uses `matches`, `tournaments` and `common`. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
+The `auth` module uses the `identity` module (the user service and the user response), and `identity` does not use `auth`. The modules `identity` and `pitches` use only the `common` package, `teams` uses `identity` and `common`, `tournaments` uses `pitches`, `teams` and `common`, `matches` uses `tournaments`, `teams`, `identity` and `common`, `publicapi` uses `matches`, `tournaments` and `common`, and `demo` uses the services of all the other modules. The `web` module uses only `common`. There is no cycle, which is one of my modularity targets.
 
 ### 3.5 Pitches
 
@@ -236,6 +236,21 @@ Purpose: everything that spectators can see, without a login. It is the only par
 
 Related documents: rule 13 in `04-domain-model.md`, and `docs/decisions/013-the-public-api-for-spectators.md`.
 
+### 3.15 Test database, demo data and access for the website
+
+Purpose: the practical things around the application. The reasons are in decision record 014.
+
+| Part | Location | What it does |
+|---|---|---|
+| Test database | `docker/postgres-init/create-test-database.sql`, `docker-compose.yml`, `backend/build.gradle` (the `test` task) | A second database, `fixtura_test`, for the automatic tests. The `test` task points the application at it. The application keeps using `fixtura`. |
+| Access for the website | `auth/CorsConfig.java`, `auth/SecurityConfig.java` (`cors`), `resources/application.yml` (`fixtura.cors`) | Lets the website of Fixtura, and no other, call the API from a browser. The browser asks first (a preflight request), and this request needs no token. |
+| Demo data | `demo/DemoDataService.java` | Creates an organizer, two referees, a team manager, eight teams with players, a league with a live match, a knockout with the final to come, and a draft. It uses the services of the application. It loads only once. |
+| Demo start | `demo/DemoDataRunner.java` | Calls the service when the application starts with the profile `demo`. |
+| Changed | `identity/UserService.java` (`isEmailUsed`) | Lets the demo data see whether it was loaded already. |
+| Tests | `test/.../auth/CorsApiTest.java`, `test/.../demo/DemoDataServiceTest.java` | The permission for the website and the refusal of others, and the demo data: the tournaments, the draft that is hidden, the live match, the table, the bracket, and loading only once. |
+
+Related documents: `docs/decisions/014-test-database-demo-data-and-website-access.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -251,3 +266,4 @@ Related documents: rule 13 in `04-domain-model.md`, and `docs/decisions/013-the-
 - `docs/decisions/011-the-knockout-bracket.md`: how the knockout bracket is made.
 - `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`: penalties and the winner of a knockout match.
 - `docs/decisions/013-the-public-api-for-spectators.md`: what spectators can see.
+- `docs/decisions/014-test-database-demo-data-and-website-access.md`: the test database, the demo data and the access for the website.
