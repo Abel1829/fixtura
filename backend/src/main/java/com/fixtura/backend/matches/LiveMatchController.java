@@ -26,10 +26,13 @@ public class LiveMatchController {
 
     private final MatchService matchService;
     private final MatchEventService eventService;
+    private final SquadService squadService;
 
-    public LiveMatchController(MatchService matchService, MatchEventService eventService) {
+    public LiveMatchController(MatchService matchService, MatchEventService eventService,
+                               SquadService squadService) {
         this.matchService = matchService;
         this.eventService = eventService;
+        this.squadService = squadService;
     }
 
     @PutMapping("/matches/{matchId}/referee")
@@ -49,6 +52,12 @@ public class LiveMatchController {
     @PreAuthorize("hasAnyRole('ORGANIZER', 'REFEREE')")
     public MatchDetails details(@AuthenticationPrincipal Jwt jwt, @PathVariable Long matchId) {
         return eventService.details(CurrentUser.from(jwt), matchId);
+    }
+
+    // The players of the two teams, so that the referee can choose who a goal or a card is for.
+    @GetMapping("/matches/{matchId}/squads")
+    public MatchSquads squads(@AuthenticationPrincipal Jwt jwt, @PathVariable Long matchId) {
+        return squadService.squadsOf(CurrentUser.from(jwt), matchId);
     }
 
     @PostMapping("/matches/{matchId}/start")

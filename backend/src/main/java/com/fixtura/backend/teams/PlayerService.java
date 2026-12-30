@@ -79,6 +79,13 @@ public class PlayerService {
         return players.findById(playerId);
     }
 
+    // For the matches module, to show the two squads of a match to its referee. There is no check of who asks.
+    // The caller must already have checked that the user is the referee of the match.
+    @Transactional(readOnly = true)
+    public List<Player> playersOfTeam(Long teamId) {
+        return players.findByTeamIdOrderByShirtNumber(teamId);
+    }
+
     private String cleanName(String fullName) {
         if (fullName == null || fullName.isBlank()) {
             throw new InvalidPlayerException("The name must not be empty");
