@@ -14,9 +14,17 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     List<Match> findByRefereeIdOrderByStartsAtAscIdAsc(Long refereeId);
 
+    // The matches in which one of these entries plays, at home or away.
+    List<Match> findByHomeEntryIdInOrAwayEntryIdInOrderByStartsAtAscIdAsc(Collection<Long> homeEntryIds,
+                                                                          Collection<Long> awayEntryIds);
+
     List<Match> findByTournamentIdAndStatus(Long tournamentId, MatchStatus status);
 
     List<Match> findByStatusInOrderByStartsAtAscIdAsc(Collection<MatchStatus> statuses);
+
+    // The matches that start from this moment until, but not including, the other one.
+    List<Match> findByStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAscIdAsc(OffsetDateTime from,
+                                                                                         OffsetDateTime until);
 
     long countByTournamentIdAndStatusNot(Long tournamentId, MatchStatus status);
 

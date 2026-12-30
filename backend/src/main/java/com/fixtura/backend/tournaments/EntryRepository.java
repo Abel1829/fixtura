@@ -13,6 +13,8 @@ public interface EntryRepository extends JpaRepository<Entry, Long> {
 
     Optional<Entry> findByIdAndTournamentId(Long id, Long tournamentId);
 
+    List<Entry> findByTeamId(Long teamId);
+
     boolean existsByTournamentIdAndTeamId(Long tournamentId, Long teamId);
 
     boolean existsByTournamentIdAndSeed(Long tournamentId, int seed);

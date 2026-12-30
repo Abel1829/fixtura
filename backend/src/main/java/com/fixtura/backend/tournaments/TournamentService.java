@@ -186,6 +186,12 @@ public class TournamentService {
                 .toList();
     }
 
+    // The entries of a team in all tournaments, for the matches of a team manager.
+    @Transactional(readOnly = true)
+    public List<Long> entryIdsOfTeam(Long teamId) {
+        return entries.findByTeamId(teamId).stream().map(Entry::getId).toList();
+    }
+
     @Transactional(readOnly = true)
     public List<EnteredTeam> entriesOfTournament(Long tournamentId) {
         Tournament tournament = getById(tournamentId);
