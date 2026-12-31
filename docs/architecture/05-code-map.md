@@ -251,6 +251,37 @@ Purpose: the practical things around the application. The reasons are in decisio
 
 Related documents: `docs/decisions/014-test-database-demo-data-and-website-access.md`.
 
+### 3.16 Squads for the referee and the matches of a team manager
+
+Purpose: two things that the website needs. The referee chooses the players of the two teams when recording an event, and a team manager follows the matches and results of their own team. The reasons for the choices are in decision record 015.
+
+| Part | Location | What it does |
+|---|---|---|
+| Squads | `matches/SquadService.java`, `matches/MatchSquads.java` | Gives the referee of a match the players of both teams, ordered by shirt number, with the team ids and names. A match whose teams are not known yet is refused with 409. |
+| Endpoint | `matches/LiveMatchController.java` (`squads`) | `GET /api/matches/{id}/squads`. It sits under the rule `hasRole('REFEREE')` of the class, and the service only finds the match for its own referee. |
+| Players of a team | `teams/PlayerService.java` (`playersOfTeam`) | Lists the players of a team without a check of who asks, for the matches module. The check of who may ask is in `SquadService`. |
+| Team matches | `matches/TeamMatchService.java`, `matches/TeamMatch.java`, `matches/TeamMatchController.java` | `GET /api/team-manager/matches` gives the matches of the manager's team in all its tournaments, with the score of each. The team comes from the token. A manager without a team gets 404, and a team that plays nowhere gets an empty list. |
+| Supporting changes | `tournaments/EntryRepository.java` (`findByTeamId`), `tournaments/TournamentService.java` (`entryIdsOfTeam`), `matches/MatchRepository.java` (`findByHomeEntryIdInOrAwayEntryIdInOrderByStartsAtAscIdAsc`) | Find the entries of a team and the matches in which one of them plays. |
+| Tests | `test/.../matches/SquadApiTest.java`, `TeamMatchApiTest.java` | The squads by shirt number, 401, 403 and 404 for everybody who is not the referee of the match, 409 for unknown teams, the matches and the score of a manager's team, and 401, 403 and 404 for the team matches. |
+
+Related documents: the rules for the referee and the team manager in `04-domain-model.md`, and `docs/decisions/015-squads-for-the-referee-and-matches-for-the-team-manager.md`.
+
+### 3.17 News and the matches of a day
+
+Purpose: the public pages need two things that they did not have. Organizers write news that spectators read, and the scores page shows the matches of one day in all tournaments. The reasons for the choices are in decision record 016.
+
+| Part | Location | What it does |
+|---|---|---|
+| Table | `db/migration/V9__create_news_post.sql` | `news_post` with the owner, an optional tournament, a title and a text. Both text fields must not be empty. If the tournament is deleted, the post stays. |
+| Entity and repository | `news/NewsPost.java`, `news/NewsPostRepository.java` | One post. The owner and the tournament are ids, so the module holds no objects of other modules. The repository also gives the latest 50 posts, of everybody or of one tournament. |
+| Service | `news/NewsService.java` | The rules: the title has 1 to 150 characters and the text 1 to 5,000. A post can only be about a tournament of the same organizer (400 otherwise). An organizer finds only their own posts (404 for others). |
+| Organizer endpoints | `news/NewsController.java`, `NewsRequest`, `NewsResponse` | `POST`, `GET`, `PUT` and `DELETE` on `/api/news`. The rule `hasRole('ORGANIZER')` is on the class, and the owner comes from the token. |
+| Public news | `publicapi/PublicService.java` (`news`, `newsPost`), `publicapi/PublicNews.java`, `publicapi/PublicController.java` | `GET /api/public/news`, with an optional `tournamentId`, and `GET /api/public/news/{id}`. The organizer is not shown. The tournament is named only when it is not a draft. |
+| Matches of a day | `matches/MatchQueryService.java` (`between`), `matches/MatchRepository.java`, `publicapi/PublicService.java` (`matchesBetween`), `publicapi/InvalidPeriodException.java` | `GET /api/public/matches?from=&to=` gives the matches that start in the period, in all tournaments. The period must be forward and at most 62 days (400 otherwise). |
+| Tests | `test/.../news/NewsApiTest.java`, `test/.../publicapi/PublicNewsApiTest.java` | Write, change and delete; the validation; 401, 403 and 404; the public list, the filter and the draft tournament; the matches of one day. |
+
+Related documents: `docs/decisions/016-news-and-the-matches-of-a-day.md`.
+
 ## 4. Related documents
 
 - `docs/architecture/03-c4-containers.md`: the containers of both architectures.
@@ -267,3 +298,5 @@ Related documents: `docs/decisions/014-test-database-demo-data-and-website-acces
 - `docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md`: penalties and the winner of a knockout match.
 - `docs/decisions/013-the-public-api-for-spectators.md`: what spectators can see.
 - `docs/decisions/014-test-database-demo-data-and-website-access.md`: the test database, the demo data and the access for the website.
+- `docs/decisions/015-squads-for-the-referee-and-matches-for-the-team-manager.md`: how the referee gets the players and the team manager gets the matches.
+- `docs/decisions/016-news-and-the-matches-of-a-day.md`: how news works and how the scores page asks for one day.

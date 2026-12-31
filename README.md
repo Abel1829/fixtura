@@ -28,6 +28,7 @@ The monolith is under construction. The database and the Spring Boot application
 ```
 fixtura/
   backend/           Spring Boot application (the monolith)
+  frontend/          React website
   branding/          Logo files and icons
   docs/
     architecture/    Characteristics, C4 diagrams, domain model
@@ -35,7 +36,7 @@ fixtura/
   docker-compose.yml PostgreSQL database for development
 ```
 
-More folders (`frontend`, `worker`) are added when those parts are built.
+More folders are added when those parts are built.
 
 ## How to run it
 
@@ -93,6 +94,18 @@ The database must be running, because the tests start the application. The tests
 docker exec -it fixtura-db psql -U fixtura -d fixtura -c "create database fixtura_test;"
 ```
 
+### Run the website
+
+The website needs Node.js (the LTS version). With the database and the application running:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The public pages are at `/watch`, and staff log in at `/login`. The development server forwards every `/api` request to the application on port 8081.
+
 ### Load the demo data
 
 To fill the application with an example (a league with a match in the second half, a knockout with the final to come, and a draft), start it with the profile `demo`:
@@ -149,3 +162,5 @@ Spectators do not log in. These addresses only read, and a tournament is shown a
 | [Decision record 012](docs/decisions/012-penalties-and-the-winner-of-a-knockout-match.md) | Penalties and the winner of a knockout match |
 | [Decision record 013](docs/decisions/013-the-public-api-for-spectators.md) | What spectators can see |
 | [Decision record 014](docs/decisions/014-test-database-demo-data-and-website-access.md) | The test database, the demo data and the access for the website |
+| [Decision record 015](docs/decisions/015-squads-for-the-referee-and-matches-for-the-team-manager.md) | How the referee gets the players of a match and a team manager gets the matches of their team |
+| [Decision record 016](docs/decisions/016-news-and-the-matches-of-a-day.md) | How organizers publish news and how the scores page asks for the matches of one day |
