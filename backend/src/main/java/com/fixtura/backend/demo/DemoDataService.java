@@ -10,6 +10,7 @@ import com.fixtura.backend.matches.MatchService;
 import com.fixtura.backend.matches.MatchStatus;
 import com.fixtura.backend.matches.MatchView;
 import com.fixtura.backend.matches.ScheduleService;
+import com.fixtura.backend.news.NewsService;
 import com.fixtura.backend.pitches.Pitch;
 import com.fixtura.backend.pitches.PitchService;
 import com.fixtura.backend.teams.Player;
@@ -58,13 +59,14 @@ public class DemoDataService {
     private final ScheduleService scheduleService;
     private final MatchService matchService;
     private final MatchEventService eventService;
+    private final NewsService newsService;
 
     private final Map<String, Player> firstPlayerOf = new HashMap<>();
 
     public DemoDataService(UserService userService, PitchService pitchService, TeamService teamService,
                            PlayerService playerService, TournamentService tournamentService,
                            ScheduleService scheduleService, MatchService matchService,
-                           MatchEventService eventService) {
+                           MatchEventService eventService, NewsService newsService) {
         this.userService = userService;
         this.pitchService = pitchService;
         this.teamService = teamService;
@@ -73,6 +75,7 @@ public class DemoDataService {
         this.scheduleService = scheduleService;
         this.matchService = matchService;
         this.eventService = eventService;
+        this.newsService = newsService;
     }
 
     // Returns false when the example is already there. Then nothing is changed.
@@ -112,8 +115,9 @@ public class DemoDataService {
         CurrentUser two = new CurrentUser(refereeTwo.getId(), Role.REFEREE);
         CurrentUser[] referees = {one, two};
 
-        loadLeague(organizerId, pitchOne, pitchTwo, teams, referees);
-        loadKnockout(organizerId, pitchOne, pitchTwo, teams, referees);
+        Tournament league = loadLeague(organizerId, pitchOne, pitchTwo, teams, referees);
+        Tournament cup = loadKnockout(organizerId, pitchOne, pitchTwo, teams, referees);
+        loadNews(organizerId, league, cup);
 
         // A draft: spectators cannot see it, because it is still being set up.
         tournamentService.create(organizerId, new TournamentRequest(
@@ -123,7 +127,7 @@ public class DemoDataService {
 
     // A league of four teams on two pitches. It started four hours ago: the first two rounds are finished,
     // and one match of the third round is in the second half, the other one has not started.
-    private void loadLeague(Long organizerId, Pitch pitchOne, Pitch pitchTwo,
+    private Tournament loadLeague(Long organizerId, Pitch pitchOne, Pitch pitchTwo,
                             Map<String, Team> teams, CurrentUser[] referees) {
         OffsetDateTime start = OffsetDateTime.now().minusHours(4).truncatedTo(ChronoUnit.HOURS);
         Tournament league = tournamentService.create(organizerId,
@@ -143,10 +147,11 @@ public class DemoDataService {
         playUntilTheSecondHalf(organizerId, matches.get(4), referees[0], 2, 1);
         // The last match is only assigned to a referee. It starts later.
         matchService.assignReferee(organizerId, matches.get(5).id(), referees[1].id());
+        return league;
     }
 
     // A knockout of four teams that started yesterday: both semi-finals are finished, and the final is still to come.
-    private void loadKnockout(Long organizerId, Pitch pitchOne, Pitch pitchTwo,
+    private Tournament loadKnockout(Long organizerId, Pitch pitchOne, Pitch pitchTwo,
                               Map<String, Team> teams, CurrentUser[] referees) {
         OffsetDateTime start = OffsetDateTime.now().minusDays(1).truncatedTo(ChronoUnit.HOURS);
         Tournament cup = tournamentService.create(organizerId,
@@ -163,6 +168,20 @@ public class DemoDataService {
         playMatch(organizerId, matches.get(1), referees[1], 1, 1, 3, 4);
         // The final has both teams now, and a referee.
         matchService.assignReferee(organizerId, matches.get(2).id(), referees[0].id());
+        return cup;
+    }
+
+    // Three posts for the news pages: one general, and one for each tournament that spectators can see.
+    private void loadNews(Long organizerId, Tournament league, Tournament cup) {
+        newsService.create(organizerId, "Welcome to Fixtura",
+                "This is an example of the news that an organizer writes.\n\n"
+                        + "Follow the matches live, read the tables and see the brackets on the public pages.", null);
+        newsService.create(organizerId, "City League: the third round is under way",
+                "Two rounds are finished and one match of the third round is in the second half.\n\n"
+                        + "The last match of the round starts later today.", league.getId());
+        newsService.create(organizerId, "Spring Cup: the final is set",
+                "Both semi-finals are played. One of them was decided on penalties.\n\n"
+                        + "The final is next.", cup.getId());
     }
 
     // A whole match: the referee is assigned, the goals are scored in the right half, and the match ends.
