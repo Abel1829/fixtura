@@ -2,13 +2,16 @@ package com.fixtura.backend.publicapi;
 
 import com.fixtura.backend.matches.StandingsCalculator;
 import org.springframework.http.CacheControl;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 // The addresses for spectators. They only read, and they need no login (see the security configuration).
@@ -54,6 +57,25 @@ public class PublicController {
     @GetMapping("/matches/{matchId}")
     public ResponseEntity<PublicMatchDetails> match(@PathVariable Long matchId) {
         return cached(service.match(matchId));
+    }
+
+    // The matches that start in a period, in all tournaments. The times are given as ISO date-times,
+    // for example 2026-12-27T00:00:00Z, so the website can ask for one day in the time of the spectator.
+    @GetMapping("/matches")
+    public ResponseEntity<List<PublicMatch>> matchesBetween(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime to) {
+        return cached(service.matchesBetween(from, to));
+    }
+
+    @GetMapping("/news")
+    public ResponseEntity<List<PublicNews>> news(@RequestParam(required = false) Long tournamentId) {
+        return cached(service.news(tournamentId));
+    }
+
+    @GetMapping("/news/{postId}")
+    public ResponseEntity<PublicNews> newsPost(@PathVariable Long postId) {
+        return cached(service.newsPost(postId));
     }
 
     // The matches that are being played now, in all tournaments.

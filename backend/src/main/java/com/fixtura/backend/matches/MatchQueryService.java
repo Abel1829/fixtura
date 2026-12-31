@@ -3,6 +3,7 @@ package com.fixtura.backend.matches;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 // Reads matches for the public pages. There is no check of who asks. The caller has already checked
@@ -26,6 +27,12 @@ public class MatchQueryService {
     public List<Match> inPlay() {
         return matches.findByStatusInOrderByStartsAtAscIdAsc(
                 List.of(MatchStatus.FIRST_HALF, MatchStatus.HALF_TIME, MatchStatus.SECOND_HALF));
+    }
+
+    // The matches that start in a period, in all tournaments.
+    @Transactional(readOnly = true)
+    public List<Match> between(OffsetDateTime from, OffsetDateTime until) {
+        return matches.findByStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAtAscIdAsc(from, until);
     }
 
     @Transactional(readOnly = true)
