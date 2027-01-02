@@ -1,7 +1,7 @@
 # Decision record 015: squads for the referee and matches for the team manager
 
 Status: accepted
-Date: 20 December 2026
+Date: 29 December 2026
 
 ## 1. Context
 
