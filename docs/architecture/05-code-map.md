@@ -1,6 +1,6 @@
 # Code map
 
-Author: the Fixtura developer
+Author: Abel Zewdie
 Last updated: 25 December 2026
 
 ## 1. Purpose of this document
@@ -300,3 +300,4 @@ Related documents: `docs/decisions/016-news-and-the-matches-of-a-day.md`.
 - `docs/decisions/014-test-database-demo-data-and-website-access.md`: the test database, the demo data and the access for the website.
 - `docs/decisions/015-squads-for-the-referee-and-matches-for-the-team-manager.md`: how the referee gets the players and the team manager gets the matches.
 - `docs/decisions/016-news-and-the-matches-of-a-day.md`: how news works and how the scores page asks for one day.
+- `docs/architecture/08-api-overview.md`: every address of the application, with its roles.
