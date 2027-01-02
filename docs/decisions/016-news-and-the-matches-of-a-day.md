@@ -1,7 +1,7 @@
 # Decision record 016: news and the matches of a day
 
 Status: accepted
-Date: 27 December 2026
+Date: 29 December 2026
 
 ## 1. Context
 
